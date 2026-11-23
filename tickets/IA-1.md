@@ -59,7 +59,9 @@ Commitů můžeš udělat víc, jeden za každý hotový kus.
 
 Vytváření a úpravy poptávek, filtrování a obrazovka přijdou v dalších zadáních.
 
-## Na konci mi napiš
+## Na konci mi odpověz anglicky
+
+Odpověz nahlas a nadiktuj to, jako bys to vysvětloval kolegovi na callu. Na gramatice nezáleží, jde o to, aby to bylo srozumitelné.
 
 1. Co je v Nestu dependency injection a k čemu ti tady pomohla v testu?
 2. Proč je migrace uložená v gitu, a ne jen spuštěná u tebe?
