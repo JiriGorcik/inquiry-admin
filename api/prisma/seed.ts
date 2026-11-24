@@ -10,7 +10,8 @@ const pool = new Pool({ connectionString });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 async function main() {
-   await prisma.inquiry.createMany({
+  await prisma.inquiry.deleteMany();
+  await prisma.inquiry.createMany({
     data: [
       {
         name: 'Bob',

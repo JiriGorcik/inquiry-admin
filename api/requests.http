@@ -1,0 +1,8 @@
+### Detail Inquiry
+GET http://localhost:3000/api/inquiries/14
+
+###
+PATCH http://localhost:3000/api/inquiries/1
+Content-Type: application/json
+
+{ "status": "hotovo" }
