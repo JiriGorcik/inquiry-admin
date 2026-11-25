@@ -22,7 +22,7 @@
 
 **Nové, s ukázkou v [rychlokurzu 3](../course/03-e2e-tests.md)**: testovací databáze, aplikace v testu a past s `main.ts`, supertest, příprava dat v e2e testu. Kurz si přečti před začátkem.
 
-Testovací databázi a konfiguraci e2e jsem připravil já (`.env.test`, `vitest.config.e2e.ts`, `test/global-setup.ts`, `test/test-env.ts`). Přečti si je, ať víš, co dělají, ale nic v nich neměň.
+Testovací databázi a konfiguraci e2e jsem připravil já (`.env.test`, projekt `e2e` ve `vitest.config.ts`, `test/global-setup.ts`, `test/test-env.ts`). Přečti si je, ať víš, co dělají, ale nic v nich neměň.
 
 ## Postup
 

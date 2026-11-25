@@ -23,7 +23,7 @@ Unit testů bývá hodně, e2e méně, jen na důležité cesty. Navzájem se ne
 E2E testy do databáze zapisují a mažou v ní. Proto nikdy nesmí běžet proti vývojové databázi, natož produkční. Připravil jsem to za tebe (je to prostředí, ne úkol), ale měl bys vědět, co se děje:
 
 - `api/.env.test` má vlastní `DATABASE_URL`: stejný Docker kontejner, jiná databáze `inquiry_admin_test`.
-- `vitest.config.e2e.ts` ji předá testům a před nimi spustí `test/global-setup.ts`. Ten pustí `prisma migrate deploy`, takže testovací databáze má vždycky aktuální schéma. Poprvé ji i založí.
+- `vitest.config.ts` má dva projekty, `unit` a `e2e`. Projekt `e2e` předá testovací databázi testům a před nimi spustí `test/global-setup.ts`. Ten pustí `prisma migrate deploy`, takže testovací databáze má vždycky aktuální schéma. Poprvé ji i založí.
 - `test/test-env.ts` zastaví běh, když jméno databáze nekončí na `_test`. Pojistka proti tomu, aby někdo omylem přepsal `.env.test` na vývojovou databázi.
 
 Proč `migrate deploy`, a ne `migrate dev`: testy se na nic neptají a nemají vytvářet nové migrace, jen použít ty z gitu. Stejně jako server.
