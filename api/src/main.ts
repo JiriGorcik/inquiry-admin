@@ -1,14 +1,12 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { StandardSchemaValidationPipe } from '@nestjs/common';
+import { configureApp } from './app.setup.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  // Every route starts with /api, e.g. GET /api/health.
-  app.setGlobalPrefix('api');
+  configureApp(app);
   app.enableShutdownHooks();
-  app.useGlobalPipes(new StandardSchemaValidationPipe());
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();
