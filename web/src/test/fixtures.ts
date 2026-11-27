@@ -1,0 +1,27 @@
+import type { Inquiry } from '../api/inquiries.ts';
+
+export const inquiryNew: Inquiry = {
+  id: 1,
+  name: 'Jana Nováková',
+  email: 'jana.novakova@example.com',
+  phone: '+420 777 123 456',
+  service: 'Rekonstrukce koupelny',
+  message: 'Dobrý den, potřebovala bych předělat koupelnu v paneláku, cca 5 m².',
+  status: 'new',
+  createdAt: '2026-11-01T09:30:00.000Z',
+};
+
+export const inquiryDone: Inquiry = {
+  id: 2,
+  name: 'Petr Svoboda',
+  email: 'petr.svoboda@example.com',
+  phone: null,
+  service: 'Pokládka dlažby',
+  message: 'Zajímá mě cena za pokládku dlažby na terase.',
+  status: 'done',
+  createdAt: '2026-10-28T14:05:00.000Z',
+};
+
+export const inquiryListResponse = { inquiries: [inquiryNew, inquiryDone] };
+export const emptyListResponse = { inquiries: [] };
+export const inquiryDetailResponse = { inquiry: inquiryNew };
