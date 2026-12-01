@@ -149,6 +149,68 @@
   grid-column: 2;
 }
 
+.inquiry-page .list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.inquiry-page .list-controls form {
+  display: flex;
+  flex: 1 1 20rem;
+  align-items: end;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.inquiry-page .list-controls .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.inquiry-page .list-controls form .field {
+  flex: 1;
+}
+
+.inquiry-page .list-controls label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.inquiry-page .list-controls :is(input, select) {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #9aa5b1;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.inquiry-page .list-controls :is(input, select):focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.inquiry-page .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.inquiry-page :is(.list-controls, .pagination) button {
+  width: auto;
+}
+
 /* Detail */
 
 .inquiry-page .back-link {
