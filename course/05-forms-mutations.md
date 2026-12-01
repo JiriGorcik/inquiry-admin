@@ -175,3 +175,7 @@ it('sends the new product', async () => {
 - **`waitFor`** opakuje kontrolu, dokud neprojde nebo nevyprší čas. Hodí se tam, kde nečekáš na prvek na obrazovce, ale na hodnotu v proměnné.
 
 **On the interview:** *"I test forms like a user: find fields by their label, type, click submit, then check what the fake API received and what the screen shows."*
+
+---
+
+Co dalšího obě knihovny umí a jak by stejný kód vypadal bez nich: [příloha 5b](05b-what-the-libraries-do.md).

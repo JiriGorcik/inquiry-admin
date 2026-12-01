@@ -12,6 +12,7 @@
 
 - **`POST /api/inquiries`** uloží novou poptávku a vrátí **201** s `{ inquiry }`, stejně jako detail.
 - **Povinné** jsou jméno, e-mail, druh zakázky a zpráva. Prázdný text nebo jen mezery se počítají jako nevyplněné. E-mail musí být platný.
+- **Druh zakázky** je jedna z pěti hodnot: `kuchyne`, `skrine`, `schody`, `nabytek`, `jine`. Jinou hodnotu API odmítne (400). Ve formuláři se vybírá ze seznamu: Kuchyně, Vestavěné skříně, Schody, Nábytek na míru, Něco jiného.
 - **Telefon je nepovinný.** Když chybí, je `null` nebo je to prázdný text, uloží se `null`.
 - **Stav nové poptávky je vždy `new`.** Klient ho nastavit nemůže, ani když ho pošle v těle.
 - **Neplatná data vrátí 400** a nic se neuloží.
@@ -66,7 +67,7 @@ Commitů můžeš udělat víc, jeden za každý hotový kus.
 
 ## Mimo zadání
 
-Úprava údajů existující poptávky (stejný formulář s předvyplněnými hodnotami) přijde v IA-4b. Filtry, hledání a stránkování v IA-5.
+Úprava údajů existující poptávky. Filtry, hledání a stránkování v IA-5.
 
 ## Na konci mi odpověz anglicky
 
