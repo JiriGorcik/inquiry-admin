@@ -1,3 +1,5 @@
+import type { InquiryForm } from '../inquiries/inquirySchemas.ts';
+
 export class ApiError extends Error {
   readonly status: number;
 
@@ -32,4 +34,29 @@ export async function fetchInquiries(): Promise<Inquiry[]> {
   if (!response.ok) throw new ApiError(response.status);
   const body = (await response.json()) as { inquiries: Inquiry[] };
   return body.inquiries;
+}
+
+export async function createInquiry(formBody: InquiryForm): Promise<Inquiry> {
+  const response = await fetch(`/api/inquiries`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(formBody),
+  });
+  if (!response.ok) throw new ApiError(response.status);
+  const body = (await response.json()) as { inquiry: Inquiry };
+  return body.inquiry;
+}
+
+export async function changeStatus(
+  id: number,
+  status: Status,
+): Promise<Inquiry> {
+  const response = await fetch(`/api/inquiries/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  if (!response.ok) throw new ApiError(response.status);
+  const body = (await response.json()) as { inquiry: Inquiry };
+  return body.inquiry;
 }

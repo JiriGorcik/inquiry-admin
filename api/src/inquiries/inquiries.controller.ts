@@ -5,9 +5,12 @@ import {
   Param,
   ParseIntPipe,
   Patch,
+  Post,
 } from '@nestjs/common';
 import { InquiriesService } from './inquiries.service.js';
 import {
+  type CreateInquiryBody,
+  createInquirySchema,
   type UpdateStatusBody,
   updateStatusSchema,
 } from './inquiries.schemas.js';
@@ -25,6 +28,15 @@ export class InquiriesController {
   @Get(':id')
   async getInquire(@Param('id', ParseIntPipe) id: number) {
     return { inquiry: await this.inquiriesService.findOne(id) };
+  }
+
+  @Post()
+  async createInquiry(
+    @Body({ schema: createInquirySchema }) body: CreateInquiryBody,
+  ) {
+    return {
+      inquiry: await this.inquiriesService.createInquiry(body),
+    };
   }
 
   @Patch(':id')

@@ -130,4 +130,47 @@ describe('InquiriesController (e2e)', () => {
     });
     expect(saved?.status).toBe('new');
   });
+
+  it('POST create new inquiry', async () => {
+    const requestBody = makeInquiry({
+      id: undefined,
+      createdAt: undefined,
+      status: undefined,
+    });
+
+    const createdInquiry = await request(app.getHttpServer())
+      .post(`/api/inquiries`)
+      .send(requestBody)
+      .expect(201);
+
+    const saved = await prisma.inquiry.findUnique({
+      where: { id: createdInquiry.body.inquiry.id },
+    });
+
+    expect(saved).toMatchObject({
+      name: 'Jana',
+      email: 'jana@example.com',
+      service: 'kuchyne',
+      message: 'Nová kuchyň',
+      status: 'new',
+    });
+  });
+
+  it('POST create new inquiry, 400 error validation', async () => {
+    const requestBody = makeInquiry({
+      id: undefined,
+      createdAt: undefined,
+      status: undefined,
+      name: undefined,
+    });
+
+    await request(app.getHttpServer())
+      .post(`/api/inquiries`)
+      .send(requestBody)
+      .expect(400);
+
+    const inquiriesCount = await prisma.inquiry.count();
+
+    expect(inquiriesCount).toBe(0);
+  });
 });

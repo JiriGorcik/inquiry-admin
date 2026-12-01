@@ -1,0 +1,130 @@
+.inquiry-form {
+  --ink: #1f2933;
+  --line: #9aa5b1;
+  --accent: #1d5c4d;
+  --accent-dark: #154539;
+  --error: #b42318;
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 4rem;
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.inquiry-form *,
+.inquiry-form *::before {
+  box-sizing: border-box;
+}
+
+.inquiry-form h1 {
+  margin: 0 0 1.5rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.inquiry-form form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.inquiry-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.inquiry-form label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.inquiry-form input,
+.inquiry-form select,
+.inquiry-form textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.inquiry-form textarea {
+  resize: vertical;
+}
+
+.inquiry-form :is(input, select, textarea):focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.inquiry-form [aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.inquiry-form .field span {
+  color: var(--error);
+  font-size: 0.875rem;
+}
+
+.inquiry-form [role='alert'] {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--error);
+  border-radius: 0.5rem;
+  background: #fef3f2;
+  color: var(--error);
+}
+
+.inquiry-form button {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inquiry-form button:hover {
+  background: var(--accent-dark);
+}
+
+.inquiry-form button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.inquiry-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (min-width: 40rem) {
+  .inquiry-form form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .inquiry-form .field-wide,
+  .inquiry-form [role='alert'],
+  .inquiry-form button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .inquiry-form button {
+    width: 100%;
+  }
+}

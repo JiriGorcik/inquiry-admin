@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Status } from '../generated/prisma/enums.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { CreateInquiryBody } from './inquiries.schemas.js';
 
 @Injectable()
 export class InquiriesService {
@@ -18,6 +19,12 @@ export class InquiriesService {
     if (!inquiry) throw new NotFoundException(`Inquiry ${id} not found`);
 
     return inquiry;
+  }
+
+  async createInquiry(body: CreateInquiryBody) {
+    return this.prisma.inquiry.create({
+      data: { ...body, status: 'new' },
+    });
   }
 
   async updateStatus(id: number, status: Status) {

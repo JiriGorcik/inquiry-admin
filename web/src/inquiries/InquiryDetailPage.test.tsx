@@ -1,9 +1,10 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { expect, it } from 'vitest';
 import { server } from '../test/server.ts';
 import InquiryDetailPage from './InquiryDetailPage.tsx';
-import { inquiryDetailResponse } from '../test/fixtures.ts';
+import { inquiryDetailResponse, inquiryNew } from '../test/fixtures.ts';
 import { renderWithProviders } from '../test/renderWithProviders.tsx';
 
 it('shows the product from the URL', async () => {
@@ -46,4 +47,29 @@ it('shows an 404 error when the server fails', async () => {
   renderWithProviders('/inquiries/1', '/inquiries/:id', <InquiryDetailPage />);
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Poptávka s id:');
+});
+
+it('marks a new inquiry as done and shows the new status', async () => {
+  let inquiry = inquiryNew;
+  let body: unknown;
+  server.use(
+    http.get('/api/inquiries/:id', () => HttpResponse.json({ inquiry })),
+    http.patch('/api/inquiries/:id', async ({ request }) => {
+      body = await request.json();
+      inquiry = { ...inquiry, status: 'done' };
+      return HttpResponse.json({ inquiry });
+    }),
+  );
+  const user = userEvent.setup();
+  renderWithProviders('/inquiries/1', '/inquiries/:id', <InquiryDetailPage />);
+
+  await user.click(
+    await screen.findByRole('button', { name: 'Označit jako vyřízenou' }),
+  );
+
+  expect(await screen.findByText('Vyřízená')).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: 'Vrátit mezi nové' }),
+  ).toBeInTheDocument();
+  expect(body).toEqual({ status: 'done' });
 });

@@ -6,17 +6,24 @@ import { emptyListResponse, inquiryListResponse } from '../test/fixtures.ts';
 import { renderWithProviders } from '../test/renderWithProviders.tsx';
 import InquiryListPage from './InquiryListPage.tsx';
 
-it('shows the product list from the URL', async () => {
+it('shows the inquiry list', async () => {
   server.use(
     http.get('/api/inquiries', () => HttpResponse.json(inquiryListResponse)),
   );
 
   renderWithProviders('/inquiries', '/inquiries', <InquiryListPage />);
 
-  const links = await screen.findAllByRole('link');
-  expect(links).toHaveLength(2);
-  expect(links[0]).toHaveTextContent('Jana Nováková');
-  expect(links[0]).toHaveAttribute('href', '/inquiries/1');
+  const rows = await screen.findAllByRole('listitem');
+  expect(rows).toHaveLength(2);
+
+  expect(screen.getByRole('link', { name: 'Jana Nováková' })).toHaveAttribute(
+    'href',
+    '/inquiries/1',
+  );
+  expect(screen.getByRole('link', { name: 'Petr Svoboda' })).toHaveAttribute(
+    'href',
+    '/inquiries/2',
+  );
 });
 
 it('shows an error when the server fails', async () => {
