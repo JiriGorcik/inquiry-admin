@@ -10,13 +10,19 @@ describe('InquiriesService', () => {
   const prisma = {
     inquiry: {
       findMany: vi.fn(),
+      count: vi.fn(),
       findUnique: vi.fn(),
       update: vi.fn(),
     },
+    $transaction: vi.fn(),
   };
 
   beforeEach(async () => {
     vi.resetAllMocks();
+    // The array form of $transaction runs the queries it gets and returns their results in order.
+    prisma.$transaction.mockImplementation((queries: Promise<unknown>[]) =>
+      Promise.all(queries),
+    );
 
     const module = await Test.createTestingModule({
       providers: [
@@ -28,15 +34,46 @@ describe('InquiriesService', () => {
     service = module.get(InquiriesService);
   });
 
-  it('returns inquiry sorted by time of creation', async () => {
-    const rows = [makeInquiry({ id: 1 }), makeInquiry({ id: 1 })];
+  it('returns the first page sorted by time of creation, with the total', async () => {
+    const rows = [makeInquiry({ id: 2 }), makeInquiry({ id: 1 })];
     prisma.inquiry.findMany.mockResolvedValue(rows);
+    prisma.inquiry.count.mockResolvedValue(2);
 
-    await expect(service.findAll()).resolves.toEqual(rows);
+    await expect(service.findAll({ page: 1, pageSize: 20 })).resolves.toEqual({
+      inquiries: rows,
+      total: 2,
+      page: 1,
+      pageSize: 20,
+    });
 
     expect(prisma.inquiry.findMany).toHaveBeenCalledWith({
+      where: { status: undefined },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      skip: 0,
+      take: 20,
     });
+    expect(prisma.inquiry.count).toHaveBeenCalledWith({
+      where: { status: undefined },
+    });
+  });
+
+  it('filters by status and by name or e-mail, and skips earlier pages', async () => {
+    prisma.inquiry.findMany.mockResolvedValue([]);
+    prisma.inquiry.count.mockResolvedValue(0);
+
+    await service.findAll({ q: 'jana', status: 'done', page: 3, pageSize: 10 });
+
+    const where = {
+      status: 'done',
+      OR: [
+        { name: { contains: 'jana', mode: 'insensitive' } },
+        { email: { contains: 'jana', mode: 'insensitive' } },
+      ],
+    };
+    expect(prisma.inquiry.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where, skip: 20, take: 10 }),
+    );
+    expect(prisma.inquiry.count).toHaveBeenCalledWith({ where });
   });
 
   it('returns inquiry detail', async () => {

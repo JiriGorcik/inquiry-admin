@@ -47,6 +47,90 @@ describe('InquiriesController (e2e)', () => {
     ).toEqual([newerInquiry.id, olderInquiry.id]);
   });
 
+  it('GET returns the requested page and the total', async () => {
+    const created = [];
+    for (const day of [1, 2, 3]) {
+      created.push(
+        await prisma.inquiry.create({
+          data: makeInquiry({
+            id: undefined,
+            createdAt: new Date(`2026-11-0${day}`),
+          }),
+        }),
+      );
+    }
+
+    const response = await request(app.getHttpServer())
+      .get('/api/inquiries?page=2&pageSize=2')
+      .expect(200);
+
+    expect(response.body).toMatchObject({ total: 3, page: 2, pageSize: 2 });
+    expect(
+      response.body.inquiries.map((inquiry: { id: number }) => inquiry.id),
+    ).toEqual([created[0].id]);
+  });
+
+  it('GET uses page 1 and 20 rows when the query has none', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/inquiries')
+      .expect(200);
+
+    expect(response.body).toEqual({
+      inquiries: [],
+      total: 0,
+      page: 1,
+      pageSize: 20,
+    });
+  });
+
+  it('GET filters by status and finds name or e-mail regardless of case', async () => {
+    await prisma.inquiry.createMany({
+      data: [
+        makeInquiry({
+          id: undefined,
+          name: 'Jana Nová',
+          email: 'a@example.cz',
+        }),
+        makeInquiry({ id: undefined, name: 'Petr', email: 'JANA@example.cz' }),
+        makeInquiry({
+          id: undefined,
+          name: 'Jana Hotová',
+          email: 'b@example.cz',
+          status: 'done',
+        }),
+        makeInquiry({ id: undefined, name: 'Karel', email: 'k@example.cz' }),
+      ],
+    });
+
+    const search = await request(app.getHttpServer())
+      .get('/api/inquiries?q=%20jana%20&status=new')
+      .expect(200);
+
+    expect(search.body.total).toBe(2);
+    expect(
+      search.body.inquiries.map((inquiry: { name: string }) => inquiry.name),
+    ).toEqual(expect.arrayContaining(['Jana Nová', 'Petr']));
+
+    const done = await request(app.getHttpServer())
+      .get('/api/inquiries?status=done')
+      .expect(200);
+
+    expect(done.body.total).toBe(1);
+    expect(done.body.inquiries[0].name).toBe('Jana Hotová');
+  });
+
+  it.each([
+    ['page=0'],
+    ['page=abc'],
+    ['pageSize=101'],
+    ['status=pending'],
+    ['status='],
+  ])('GET rejects an invalid query (%s) with 400', async (query) => {
+    await request(app.getHttpServer())
+      .get(`/api/inquiries?${query}`)
+      .expect(400);
+  });
+
   it('GET(:id) get inquiry detail', async () => {
     const inquiry = await prisma.inquiry.create({
       data: makeInquiry({ id: undefined }),

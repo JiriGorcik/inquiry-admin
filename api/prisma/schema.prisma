@@ -24,4 +24,8 @@ model Inquiry {
   message String
   status Status @default(new)
   createdAt DateTime @default(now())
+
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
 }
+

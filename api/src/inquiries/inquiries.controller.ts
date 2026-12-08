@@ -6,11 +6,14 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { InquiriesService } from './inquiries.service.js';
 import {
   type CreateInquiryBody,
   createInquirySchema,
+  type ListInquiriesQuery,
+  listInquiriesSchema,
   type UpdateStatusBody,
   updateStatusSchema,
 } from './inquiries.schemas.js';
@@ -20,9 +23,10 @@ export class InquiriesController {
   constructor(private readonly inquiriesService: InquiriesService) {}
 
   @Get()
-  async listInquiries() {
-    const inquiries = await this.inquiriesService.findAll();
-    return { inquiries };
+  async listInquiries(
+    @Query({ schema: listInquiriesSchema }) query: ListInquiriesQuery,
+  ) {
+    return this.inquiriesService.findAll(query);
   }
 
   @Get(':id')

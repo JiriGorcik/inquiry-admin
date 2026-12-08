@@ -22,13 +22,19 @@ describe('InquiriesController', () => {
     controller = module.get(InquiriesController);
   });
 
-  it('returns all inquiries', async () => {
-    const rows = [makeInquiry({ id: 5 }), makeInquiry({ id: 4 })];
-    inquiriesService.findAll.mockResolvedValue(rows);
+  it('passes the query to the service and returns its page', async () => {
+    const query = { q: 'jana', page: 2, pageSize: 20 };
+    const page = {
+      inquiries: [makeInquiry({ id: 5 })],
+      total: 21,
+      page: 2,
+      pageSize: 20,
+    };
+    inquiriesService.findAll.mockResolvedValue(page);
 
-    await expect(controller.listInquiries()).resolves.toEqual({
-      inquiries: rows,
-    });
+    await expect(controller.listInquiries(query)).resolves.toEqual(page);
+
+    expect(inquiriesService.findAll).toHaveBeenCalledWith(query);
   });
 
   it('returns one inquiry', async () => {

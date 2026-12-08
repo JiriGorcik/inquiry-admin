@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { statuses } from '../api/inquiries.ts';
 
 export const inquirySchema = z.object({
   name: z.string().trim().min(1, 'Vyplň jméno'),
@@ -16,3 +17,11 @@ export const inquirySchema = z.object({
 });
 
 export type InquiryForm = z.infer<typeof inquirySchema>;
+
+export const paramsSchema = z.object({
+  q: z.string().trim().catch(''),
+  status: z.enum(statuses).optional().catch(undefined),
+  page: z.coerce.number().int().min(1).catch(1),
+});
+
+export type InquiryParamsSchema = z.infer<typeof paramsSchema>;

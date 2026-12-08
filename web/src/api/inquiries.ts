@@ -1,4 +1,7 @@
-import type { InquiryForm } from '../inquiries/inquirySchemas.ts';
+import type {
+  InquiryForm,
+  InquiryParamsSchema,
+} from '../inquiries/inquirySchemas.ts';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -9,7 +12,8 @@ export class ApiError extends Error {
   }
 }
 
-export type Status = 'new' | 'done';
+export const statuses = ['new', 'done'] as const;
+export type Status = (typeof statuses)[number]; // 'new' | 'done'
 
 export type Inquiry = {
   id: number;
@@ -22,6 +26,13 @@ export type Inquiry = {
   createdAt: string;
 };
 
+export type InquiryPage = {
+  inquiries: Inquiry[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
 export async function fetchInquiry(id: number): Promise<Inquiry> {
   const response = await fetch(`/api/inquiries/${id}`);
   if (!response.ok) throw new ApiError(response.status);
@@ -29,11 +40,17 @@ export async function fetchInquiry(id: number): Promise<Inquiry> {
   return body.inquiry;
 }
 
-export async function fetchInquiries(): Promise<Inquiry[]> {
-  const response = await fetch(`/api/inquiries`);
+export async function fetchInquiries(
+  params: InquiryParamsSchema,
+): Promise<InquiryPage> {
+  const { q, page, status } = params;
+  const search = new URLSearchParams({ page: String(page) });
+  if (q) search.set('q', q);
+  if (status) search.set('status', status);
+
+  const response = await fetch(`/api/inquiries?${search}`);
   if (!response.ok) throw new ApiError(response.status);
-  const body = (await response.json()) as { inquiries: Inquiry[] };
-  return body.inquiries;
+  return (await response.json()) as InquiryPage;
 }
 
 export async function createInquiry(formBody: InquiryForm): Promise<Inquiry> {
