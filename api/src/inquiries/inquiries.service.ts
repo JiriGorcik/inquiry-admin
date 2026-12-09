@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Status } from '../generated/prisma/enums.js';
 import { Prisma } from '../generated/prisma/client.js';
-import { CreateInquiryBody, ListInquiriesQuery } from './inquiries.schemas.js';
+import { CreateInquiryBody, ListInquiriesQuery } from '@inquiry-admin/shared';
 
 @Injectable()
 export class InquiriesService {

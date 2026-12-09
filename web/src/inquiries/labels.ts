@@ -1,4 +1,4 @@
-import type { Status } from '../api/inquiries.ts';
+import type { Status } from '@inquiry-admin/shared';
 
 export const statusLabels: Record<Status, string> = {
   new: 'Nová',

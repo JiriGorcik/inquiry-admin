@@ -3,8 +3,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import './InquiryFormularPage.css';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createInquiry } from '../api/inquiries.ts';
-import { type InquiryForm, inquirySchema } from './inquirySchemas.ts';
 import { useNavigate } from 'react-router';
+import {
+  createInquirySchema,
+  type CreateInquiryInput,
+  type CreateInquiryBody,
+} from '@inquiry-admin/shared';
 
 const InquiryFormularPage = () => {
   let navigate = useNavigate();
@@ -14,12 +18,12 @@ const InquiryFormularPage = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<InquiryForm>({
-    resolver: zodResolver(inquirySchema),
+  } = useForm<CreateInquiryInput, unknown, CreateInquiryBody>({
+    resolver: zodResolver(createInquirySchema),
   });
 
   const create = useMutation({
-    mutationFn: (input: InquiryForm) => createInquiry(input),
+    mutationFn: (input: CreateInquiryBody) => createInquiry(input),
     onSuccess: async (inquiry) => {
       await queryClient.invalidateQueries({ queryKey: ['inquiries'] });
       navigate(`/inquiries/${inquiry.id}`);

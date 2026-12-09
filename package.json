@@ -1,0 +1,5 @@
+{
+  "name": "inquiry-admin",
+  "workspaces": ["shared", "api", "web"],
+  "private": true
+}

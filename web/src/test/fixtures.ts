@@ -1,4 +1,4 @@
-import type { Inquiry, InquiryPage } from '../api/inquiries.ts';
+import type { Inquiry, InquiryPage } from '@inquiry-admin/shared';
 
 export const inquiryNew: Inquiry = {
   id: 1,

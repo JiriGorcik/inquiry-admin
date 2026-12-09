@@ -16,7 +16,7 @@ import {
   listInquiriesSchema,
   type UpdateStatusBody,
   updateStatusSchema,
-} from './inquiries.schemas.js';
+} from '@inquiry-admin/shared';
 
 @Controller('inquiries')
 export class InquiriesController {

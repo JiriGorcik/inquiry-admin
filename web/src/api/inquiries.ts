@@ -1,7 +1,10 @@
-import type {
-  InquiryForm,
-  InquiryParamsSchema,
-} from '../inquiries/inquirySchemas.ts';
+import type { InquiryParamsSchema } from '../inquiries/inquirySchemas.ts';
+import {
+  type CreateInquiryBody,
+  type Inquiry,
+  type InquiryPage,
+  type Status,
+} from '@inquiry-admin/shared';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -11,27 +14,6 @@ export class ApiError extends Error {
     this.status = status;
   }
 }
-
-export const statuses = ['new', 'done'] as const;
-export type Status = (typeof statuses)[number]; // 'new' | 'done'
-
-export type Inquiry = {
-  id: number;
-  name: string;
-  email: string;
-  phone: string | null;
-  service: string;
-  message: string;
-  status: Status;
-  createdAt: string;
-};
-
-export type InquiryPage = {
-  inquiries: Inquiry[];
-  total: number;
-  page: number;
-  pageSize: number;
-};
 
 export async function fetchInquiry(id: number): Promise<Inquiry> {
   const response = await fetch(`/api/inquiries/${id}`);
@@ -53,7 +35,9 @@ export async function fetchInquiries(
   return (await response.json()) as InquiryPage;
 }
 
-export async function createInquiry(formBody: InquiryForm): Promise<Inquiry> {
+export async function createInquiry(
+  formBody: CreateInquiryBody,
+): Promise<Inquiry> {
   const response = await fetch(`/api/inquiries`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
