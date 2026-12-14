@@ -1,7 +1,6 @@
 # IA-5c: Klára's notes and the status history
 
 **From:** tech lead
-**Estimate:** yours, in hours, before you start (step 0). At the end we compare it with the real time.
 **You'll practise:** relations in Prisma, a migration over existing rows, a transaction, N+1, writing tests first
 
 > Klára phones customers and then forgets what they agreed. She wants short notes on each inquiry. She also wants to see when an inquiry was marked as done, and when it went back to new. In the list she wants to see at a glance which inquiries already have notes.
@@ -86,7 +85,6 @@ The styles are ready in `InquiryPages.css`. This is HTML only, with no logic. Pu
 
 ## Steps
 
-0. **Estimate.** Tell me your estimate in hours before you start. There's no wrong answer: the point is to compare it at the end.
 1. **Schema and migration** (course, part 1). Add the two models and `updatedAt` to `schema.prisma`, then in `api`:
    ```powershell
    npx prisma migrate dev --create-only --name notes_and_status_history
