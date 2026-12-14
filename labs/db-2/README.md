@@ -9,7 +9,7 @@ In IA-5c, an inquiry gets notes and a status history. That means new tables, rel
 ## Setup
 
 1. The database must be running. In the `inquiry-admin` folder, run `docker compose up -d` (if it's already running, nothing happens).
-2. Run `setup.cmd` in this folder. It creates the database and loads the data.
+2. Run `setup.cmd` in this folder. It creates the database and loads the data. In a PowerShell terminal, type `.\setup.cmd` (PowerShell needs the `.\` to run a file from the current folder). Or double-click the file in File Explorer.
 3. Run `psql.cmd`. Same as in DB-1: `\d` lists tables, `\d orders` shows one table with its keys and constraints, `\q` quits.
 
 To start the whole lab again, run `setup.cmd` again.
@@ -243,6 +243,48 @@ The orders that already exist have no history, so the history would start empty 
 1. Create the tables. A tag has a unique name, a product has many tags, and a tag belongs to many products.
 2. Fill them from `order_lines_flat`. Postgres splits text into rows with `string_to_table(product_tags, ',')`. Try `SELECT string_to_table('espresso,filtr', ',');` first.
 3. Write a query that lists the names of all products tagged `espresso`. 🎯 How many are there?
+
+## 8. A backfill on a big table: locks and batches
+
+In task 6 the `UPDATE` changed 1 000 rows in a moment. Here you try the same thing on a million rows, in **psql** (two windows), so you can see what a long `UPDATE` does to the rest of the app.
+
+**Setup**, in the first psql window. `\timing on` makes psql print how long each statement took:
+
+```sql
+\timing on
+CREATE TABLE big_orders AS
+SELECT g AS id, now() - g * interval '1 minute' AS ordered_at, NULL::text AS status
+FROM generate_series(1, 1000000) AS g;
+ALTER TABLE big_orders ADD PRIMARY KEY (id);
+```
+
+**A. One big `UPDATE` locks the rows.** In window 1:
+
+```sql
+BEGIN;
+UPDATE big_orders SET status = 'delivered';
+```
+
+Don't commit yet. That transaction now holds a lock on every row it changed, as a long migration would while it runs. Open a second psql window (`.\setup.cmd` again) and, as the app would, change one order:
+
+```sql
+UPDATE big_orders SET status = 'new' WHERE id = 5;
+```
+
+🎯 What happens in window 2? Then type `ROLLBACK;` in window 1 and watch window 2 again.
+
+**B. Batches.** Back in window 1, run this several times (arrow up, Enter):
+
+```sql
+UPDATE big_orders SET status = 'delivered'
+WHERE id IN (SELECT id FROM big_orders WHERE status IS NULL LIMIT 100000);
+```
+
+Each run changes at most 100 000 rows and commits right away, so it holds its locks for about a second. 🎯 How many runs until psql says `UPDATE 0`? In a real migration a script runs this loop for you.
+
+Clean up: `DROP TABLE big_orders;`
+
+> **Why:** on a big table, the risk of a backfill isn't that it fails halfway (one statement is all or nothing). It's that it locks the rows for minutes, and the running app waits. Batches keep each lock short. The same idea for indexes is `CREATE INDEX CONCURRENTLY`, which builds an index without blocking writes.
 
 ---
 
