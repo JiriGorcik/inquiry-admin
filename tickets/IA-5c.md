@@ -16,7 +16,7 @@
 
 **API**
 
-- **`GET /api/inquiries/:id`** also returns `notes` and `statusChanges`, both newest first.
+- **`GET /api/inquiries/:id`** also returns `notes` and `statusChanges`, both newest first. A note is `{ id, text, createdAt }`, a history row is `{ id, status, changedAt }`.
 - **A new inquiry** starts its history with one row: `new`.
 - **`PATCH /api/inquiries/:id`** with a different status changes it and adds a history row, both in **one transaction**. If either write fails, nothing changes. The same status as now writes nothing and returns 200.
 - **`POST /api/inquiries/:id/notes`** with `{ text }` returns 201 and `{ note }`. The text is trimmed and must be 1 to 2 000 characters long, otherwise 400. An unknown inquiry gets 404.
