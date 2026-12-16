@@ -84,6 +84,10 @@ describe('InquiriesService', () => {
 
     expect(prisma.inquiry.findUnique).toHaveBeenCalledWith({
       where: { id: 5 },
+      include: {
+        notes: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] },
+        statusChanges: { orderBy: [{ changedAt: 'desc' }, { id: 'desc' }] },
+      },
     });
   });
 

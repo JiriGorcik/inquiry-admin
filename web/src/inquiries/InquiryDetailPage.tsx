@@ -70,6 +70,28 @@ const InquiryDetailPage = () => {
         {inquiry.status === 'new' && 'Označit jako vyřízenou'}
         {inquiry.status === 'done' && 'Vrátit mezi nové'}
       </button>
+      <section aria-labelledby="history-heading">
+        <h2 id="history-heading">Historie stavu</h2>
+        <ol className="history">
+          <li>Vyřízená · 5. 11. 2026</li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="notes-heading">
+        <h2 id="notes-heading">Poznámky</h2>
+        <form className="note-form" noValidate>
+          <label htmlFor="note">Nová poznámka</label>
+          <textarea id="note" />
+          <span className="error">Napiš text poznámky</span>
+          <button>Přidat poznámku</button>
+        </form>
+        <ul className="notes">
+          <li>
+            <p>Volala, chce dub.</p>
+            <span className="meta">4. 11. 2026</span>
+          </li>
+        </ul>
+      </section>
     </main>
   );
 };

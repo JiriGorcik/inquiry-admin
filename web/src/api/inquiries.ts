@@ -2,6 +2,7 @@ import type { InquiryParamsSchema } from '../inquiries/inquirySchemas.ts';
 import {
   type CreateInquiryBody,
   type Inquiry,
+  type InquiryDetail,
   type InquiryPage,
   type Status,
 } from '@inquiry-admin/shared';
@@ -15,10 +16,10 @@ export class ApiError extends Error {
   }
 }
 
-export async function fetchInquiry(id: number): Promise<Inquiry> {
+export async function fetchInquiry(id: number): Promise<InquiryDetail> {
   const response = await fetch(`/api/inquiries/${id}`);
   if (!response.ok) throw new ApiError(response.status);
-  const body = (await response.json()) as { inquiry: Inquiry };
+  const body = (await response.json()) as { inquiry: InquiryDetail };
   return body.inquiry;
 }
 

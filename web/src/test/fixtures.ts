@@ -1,4 +1,4 @@
-import type { Inquiry, InquiryPage } from '@inquiry-admin/shared';
+import type { Inquiry, InquiryDetail, InquiryPage } from '@inquiry-admin/shared';
 
 export const inquiryNew: Inquiry = {
   id: 1,
@@ -10,6 +10,7 @@ export const inquiryNew: Inquiry = {
     'Dobrý den, potřebovala bych předělat koupelnu v paneláku, cca 5 m².',
   status: 'new',
   createdAt: '2026-11-01T09:30:00.000Z',
+  updatedAt: '2026-11-01T09:30:00.000Z',
 };
 
 export const inquiryDone: Inquiry = {
@@ -21,6 +22,7 @@ export const inquiryDone: Inquiry = {
   message: 'Zajímá mě cena za pokládku dlažby na terase.',
   status: 'done',
   createdAt: '2026-10-28T14:05:00.000Z',
+  updatedAt: '2026-10-29T08:00:00.000Z',
 };
 
 export const inquiryListResponse: InquiryPage = {
@@ -35,4 +37,11 @@ export const emptyListResponse: InquiryPage = {
   page: 1,
   pageSize: 20,
 };
-export const inquiryDetailResponse = { inquiry: inquiryNew };
+export const inquiryDetail: InquiryDetail = {
+  ...inquiryNew,
+  notes: [],
+  statusChanges: [
+    { id: 1, status: 'new', changedAt: '2026-11-01T09:30:00.000Z' },
+  ],
+};
+export const inquiryDetailResponse = { inquiry: inquiryDetail };

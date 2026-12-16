@@ -40,6 +40,18 @@ export const listInquiriesSchema = z.object({
 
 export type ListInquiriesQuery = z.infer<typeof listInquiriesSchema>;
 
+export type Note = {
+id: number;
+text: string;
+createdAt: string;
+}
+
+export type StatusChange = {
+id: number;
+status: Status;
+changedAt: string;
+}
+
 export type Inquiry = {
     id: number;
     name: string;
@@ -49,7 +61,13 @@ export type Inquiry = {
     message: string;
     status: Status;
     createdAt: string;
+    updatedAt: string;
 };
+
+export type InquiryDetail = Inquiry & {
+    notes: Note[];
+    statusChanges: StatusChange[];
+}
 
 export type InquiryPage = {
     inquiries: Inquiry[];

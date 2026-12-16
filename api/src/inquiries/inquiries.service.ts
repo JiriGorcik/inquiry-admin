@@ -32,7 +32,14 @@ export class InquiriesService {
   }
 
   async findOne(id: number) {
-    const inquiry = await this.prisma.inquiry.findUnique({ where: { id } });
+    const inquiry = await this.prisma.inquiry.findUnique({
+      where: { id },
+      include: {
+        notes: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] },
+        statusChanges: { orderBy: [{ changedAt: 'desc' }, { id: 'desc' }] },
+      },
+    });
+
     if (!inquiry) throw new NotFoundException(`Inquiry ${id} not found`);
 
     return inquiry;
@@ -40,7 +47,11 @@ export class InquiriesService {
 
   async createInquiry(body: CreateInquiryBody) {
     return this.prisma.inquiry.create({
-      data: { ...body, status: 'new' },
+      data: {
+        ...body,
+        status: 'new',
+        statusChanges: { create: { status: 'new' } },
+      },
     });
   }
 
