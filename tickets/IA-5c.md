@@ -77,7 +77,9 @@ The styles are ready in `InquiryPages.css`. This is HTML only, with no logic. Pu
 
 ## What you know and what's new
 
-**You know, you write it yourself:** a controller route, a zod schema in `shared`, e2e tests with supertest, a form with react-hook-form, a mutation and cache invalidation. From DB-2: 1:N, foreign keys, `ON DELETE CASCADE`, the three-step backfill, the history table.
+**You know, you write it yourself:** a controller route, a zod schema in `shared`, a form with react-hook-form, a mutation and cache invalidation. From DB-2: 1:N, foreign keys, `ON DELETE CASCADE`, the three-step backfill, the history table.
+
+**Tests (our deal since IA-5):** you say what each test must check, I write it, you review it.
 
 **New, with examples in [crash course 8](../course/08-relations-transactions-n-plus-one.md):** relations and a hand-edited migration in Prisma, `$transaction` with a callback, N+1 and the query log, test-first. Read the course before you start.
 

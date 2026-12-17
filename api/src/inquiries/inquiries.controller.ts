@@ -12,6 +12,8 @@ import { InquiriesService } from './inquiries.service.js';
 import {
   type CreateInquiryBody,
   createInquirySchema,
+  type CreateNoteBody,
+  createNoteSchema,
   type ListInquiriesQuery,
   listInquiriesSchema,
   type UpdateStatusBody,
@@ -40,6 +42,17 @@ export class InquiriesController {
   ) {
     return {
       inquiry: await this.inquiriesService.createInquiry(body),
+    };
+  }
+
+  @Post(':id/notes')
+  async createNote(
+    @Param('id', ParseIntPipe) id: number,
+    @Body({ schema: createNoteSchema })
+    body: CreateNoteBody,
+  ) {
+    return {
+      note: await this.inquiriesService.createNote(id, body),
     };
   }
 

@@ -257,4 +257,53 @@ describe('InquiriesController (e2e)', () => {
 
     expect(inquiriesCount).toBe(0);
   });
+
+  it('POST(:id/notes) creates a note with the trimmed text', async () => {
+    const inquiry = await prisma.inquiry.create({
+      data: makeInquiry({ id: undefined }),
+    });
+
+    const response = await request(app.getHttpServer())
+      .post(`/api/inquiries/${inquiry.id}/notes`)
+      .send({ text: '  Volal jsem, ozve se zítra  ' })
+      .expect(201);
+
+    expect(response.body.note).toMatchObject({
+      inquiryId: inquiry.id,
+      text: 'Volal jsem, ozve se zítra',
+    });
+
+    const saved = await prisma.note.findMany({
+      where: { inquiryId: inquiry.id },
+    });
+    expect(saved.map((note) => note.text)).toEqual([
+      'Volal jsem, ozve se zítra',
+    ]);
+  });
+
+  it.each([
+    ['blank text', { text: '   ' }],
+    ['text over 2000 characters', { text: 'a'.repeat(2001) }],
+    ['missing text', {}],
+  ])('POST(:id/notes) rejects %s with 400', async (_case, body) => {
+    const inquiry = await prisma.inquiry.create({
+      data: makeInquiry({ id: undefined }),
+    });
+
+    await request(app.getHttpServer())
+      .post(`/api/inquiries/${inquiry.id}/notes`)
+      .send(body)
+      .expect(400);
+
+    expect(await prisma.note.count()).toBe(0);
+  });
+
+  it('POST(:id/notes) returns 404 for an unknown inquiry', async () => {
+    await request(app.getHttpServer())
+      .post('/api/inquiries/999999/notes')
+      .send({ text: 'Poznámka' })
+      .expect(404);
+
+    expect(await prisma.note.count()).toBe(0);
+  });
 });

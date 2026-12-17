@@ -2,7 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Status } from '../generated/prisma/enums.js';
 import { Prisma } from '../generated/prisma/client.js';
-import { CreateInquiryBody, ListInquiriesQuery } from '@inquiry-admin/shared';
+import {
+  CreateInquiryBody,
+  CreateNoteBody,
+  ListInquiriesQuery,
+} from '@inquiry-admin/shared';
 
 @Injectable()
 export class InquiriesService {
@@ -53,6 +57,25 @@ export class InquiriesService {
         statusChanges: { create: { status: 'new' } },
       },
     });
+  }
+
+  async createNote(id: number, body: CreateNoteBody) {
+    try {
+      return await this.prisma.note.create({
+        data: {
+          ...body,
+          inquiryId: id,
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2003'
+      ) {
+        throw new NotFoundException(`Inquiry ${id} not found`);
+      }
+      throw error;
+    }
   }
 
   async updateStatus(id: number, status: Status) {

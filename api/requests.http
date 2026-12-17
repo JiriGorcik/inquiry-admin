@@ -21,3 +21,12 @@ Content-Type: application/json
   "service": "kuchyne",
   "message": "Nová poptávka, má mít v historii jeden řádek new."
 }
+
+### Create Note
+POST http://localhost:3000/api/inquiries/99999/notes
+Content-Type: application/json
+
+{
+  "text": "Test Historie",
+  "inquiryId": "146"
+}

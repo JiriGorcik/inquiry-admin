@@ -40,6 +40,16 @@ export const listInquiriesSchema = z.object({
 
 export type ListInquiriesQuery = z.infer<typeof listInquiriesSchema>;
 
+export const createNoteSchema = z.object({
+    text: z
+        .string()
+        .trim()
+        .min(1, 'Napiš text poznámky')
+        .max(2000, 'Poznámka je moc dlouhá'),
+});
+
+export type CreateNoteBody = z.infer<typeof createNoteSchema>;
+
 export type Note = {
 id: number;
 text: string;
