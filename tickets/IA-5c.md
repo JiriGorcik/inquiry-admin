@@ -94,7 +94,7 @@ The styles are ready in `InquiryPages.css`. This is HTML only, with no logic. Pu
    Read the warning Prisma prints, then edit the generated `migration.sql`: the three steps for `updatedAt` and the history backfill. Apply it with `npm run db:migrate`. In DataGrip, check that every inquiry has one history row and no `updatedAt` is empty.
 2. **Detail and a new inquiry** (course, part 1). The types in `shared`, notes and history in `findOne`, the first history row in `createInquiry`. When `web/src/test/fixtures.ts` stops compiling, tell me and I'll fix it: it's my file.
 3. **Notes in the API.** The schema in `shared`, the route, 404 for an unknown inquiry. E2E tests: 201 with the trimmed text, 400, 404.
-4. **Status change** (course, parts 2 and 4), after DB-3. **Write the three tests for `updateStatus` first** and watch them fail, then write the code. The old `updateStatus` tests go.
+4. **Status change** (course, parts 2 and 4), after DB-3. **The three tests for `updateStatus` come first:** you say what each one checks, I write them, you watch them fail, then you write the code until they pass. The old `updateStatus` tests go.
 5. **The note count, N+1 on purpose** (course, part 3). Turn on the query log and write `noteCount` with a loop first: one count per row. Count the queries for one list request. Then rewrite it with `_count` and count again. Tell me both numbers, then turn the log off.
 6. **Web.** Detail with the history and notes, the note form, the count in the list. One old detail test breaks because the response has a new shape. Tell me and I'll name the fix.
 7. **Click through it.** Add notes, change the status back and forth, look at the history and the list.
@@ -110,7 +110,7 @@ Out loud, as if to a colleague on a call. For each answer, say **what** and then
 1. Prisma refused to add `updatedAt` on its own. Why, and what did you do instead?
 2. Why do the status change and the history row go into one transaction? What could happen without it?
 3. What is N+1, how did you see it here, and how did you fix it?
-4. You wrote the `updateStatus` tests before the code. What did that change for you?
+4. The `updateStatus` tests existed before the code. What did that change for you?
 5. **Growth:** Klára and a colleague click "Označit jako vyřízenou" on the same inquiry at the same moment. What ends up in the history, and how would you stop a duplicate row?
 
 Then click **Kontrola**. When it passes, write "IA-5c hotovo".
