@@ -25,6 +25,7 @@ export class InquiriesService {
     const [inquiries, total] = await this.prisma.$transaction([
       this.prisma.inquiry.findMany({
         where,
+        include: { _count: { select: { notes: true } } },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
@@ -32,7 +33,12 @@ export class InquiriesService {
       this.prisma.inquiry.count({ where }),
     ]);
 
-    return { inquiries, total, page, pageSize };
+    const inquiriesWithCount = inquiries.map(({ _count, ...inquiry }) => ({
+      ...inquiry,
+      noteCount: _count.notes,
+    }));
+
+    return { inquiries: inquiriesWithCount, total, page, pageSize };
   }
 
   async findOne(id: number) {

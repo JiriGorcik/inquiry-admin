@@ -83,6 +83,36 @@ describe('InquiriesController (e2e)', () => {
     });
   });
 
+  it('GET returns the number of notes for every inquiry', async () => {
+    const withNotes = await prisma.inquiry.create({
+      data: {
+        ...makeInquiry({ id: undefined }),
+        notes: { create: [{ text: 'Zavolat' }, { text: 'Poslat nabídku' }] },
+      },
+    });
+    const withoutNotes = await prisma.inquiry.create({
+      data: makeInquiry({ id: undefined }),
+    });
+
+    const response = await request(app.getHttpServer())
+      .get('/api/inquiries')
+      .expect(200);
+
+    const counts = response.body.inquiries.map(
+      (inquiry: { id: number; noteCount: number }) => [
+        inquiry.id,
+        inquiry.noteCount,
+      ],
+    );
+    expect(counts).toHaveLength(2);
+    expect(counts).toEqual(
+      expect.arrayContaining([
+        [withNotes.id, 2],
+        [withoutNotes.id, 0],
+      ]),
+    );
+  });
+
   it('GET filters by status and finds name or e-mail regardless of case', async () => {
     await prisma.inquiry.createMany({
       data: [

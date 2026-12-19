@@ -32,13 +32,20 @@ describe('InquiriesService', () => {
     service = module.get(InquiriesService);
   });
 
-  it('returns the first page sorted by time of creation, with the total', async () => {
-    const rows = [makeInquiry({ id: 2 }), makeInquiry({ id: 1 })];
-    prisma.inquiry.findMany.mockResolvedValue(rows);
+  it('returns the first page sorted by time of creation, with note counts and the total', async () => {
+    const newer = makeInquiry({ id: 2 });
+    const older = makeInquiry({ id: 1 });
+    prisma.inquiry.findMany.mockResolvedValue([
+      { ...newer, _count: { notes: 3 } },
+      { ...older, _count: { notes: 0 } },
+    ]);
     prisma.inquiry.count.mockResolvedValue(2);
 
     await expect(service.findAll({ page: 1, pageSize: 20 })).resolves.toEqual({
-      inquiries: rows,
+      inquiries: [
+        { ...newer, noteCount: 3 },
+        { ...older, noteCount: 0 },
+      ],
       total: 2,
       page: 1,
       pageSize: 20,
@@ -46,6 +53,7 @@ describe('InquiriesService', () => {
 
     expect(prisma.inquiry.findMany).toHaveBeenCalledWith({
       where: { status: undefined },
+      include: { _count: { select: { notes: true } } },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       skip: 0,
       take: 20,

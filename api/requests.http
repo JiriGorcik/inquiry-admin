@@ -1,13 +1,13 @@
 ### Detail Inquiry
 GET http://localhost:3000/api/inquiries/146
 
-###
+### Update Inquiry
 PATCH http://localhost:3000/api/inquiries/1
 Content-Type: application/json
 
 { "status": "hotovo" }
 
-###
+### FindAll Inquiries
 GET http://localhost:3000/api/inquiries?status=
 
 ### Create Inquiry
