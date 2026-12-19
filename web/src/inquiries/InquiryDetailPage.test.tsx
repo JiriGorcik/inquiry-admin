@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { expect, it } from 'vitest';
 import { server } from '../test/server.ts';
 import InquiryDetailPage from './InquiryDetailPage.tsx';
-import { inquiryDetailResponse, inquiryNew } from '../test/fixtures.ts';
+import { inquiryDetailResponse, inquiryDetail } from '../test/fixtures.ts';
 import { renderWithProviders } from '../test/renderWithProviders.tsx';
 
 it('shows the product from the URL', async () => {
@@ -50,7 +50,7 @@ it('shows an 404 error when the server fails', async () => {
 });
 
 it('marks a new inquiry as done and shows the new status', async () => {
-  let inquiry = inquiryNew;
+  let inquiry = inquiryDetail;
   let body: unknown;
   server.use(
     http.get('/api/inquiries/:id', () => HttpResponse.json({ inquiry })),

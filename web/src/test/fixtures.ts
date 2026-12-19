@@ -1,4 +1,8 @@
-import type { Inquiry, InquiryDetail, InquiryPage } from '@inquiry-admin/shared';
+import type {
+  Inquiry,
+  InquiryDetail,
+  InquiryPage,
+} from '@inquiry-admin/shared';
 
 export const inquiryNew: Inquiry = {
   id: 1,
@@ -26,7 +30,10 @@ export const inquiryDone: Inquiry = {
 };
 
 export const inquiryListResponse: InquiryPage = {
-  inquiries: [inquiryNew, inquiryDone],
+  inquiries: [
+    { ...inquiryNew, noteCount: 3 },
+    { ...inquiryDone, noteCount: 0 },
+  ],
   total: 2,
   page: 1,
   pageSize: 20,

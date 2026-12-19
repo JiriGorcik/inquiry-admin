@@ -21,6 +21,8 @@ it('shows the inquiry list', async () => {
 
   const rows = await screen.findAllByRole('listitem');
   expect(rows).toHaveLength(2);
+  expect(rows[0]).toHaveTextContent('Poznámky: 3');
+  expect(rows[1]).toHaveTextContent('Poznámky: 0');
 
   expect(screen.getByRole('link', { name: 'Jana Nováková' })).toHaveAttribute(
     'href',
@@ -56,7 +58,9 @@ function serveTwoPages() {
       requests.push(query);
       const page = Number(query.page);
       return HttpResponse.json({
-        inquiries: [page === 1 ? inquiryNew : inquiryDone],
+        inquiries: [
+          { ...(page === 1 ? inquiryNew : inquiryDone), noteCount: 0 },
+        ],
         total: 25,
         page,
         pageSize: 20,

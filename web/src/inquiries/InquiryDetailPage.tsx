@@ -73,7 +73,12 @@ const InquiryDetailPage = () => {
       <section aria-labelledby="history-heading">
         <h2 id="history-heading">Historie stavu</h2>
         <ol className="history">
-          <li>Vyřízená · 5. 11. 2026</li>
+          {inquiry.statusChanges.map((statusChange) => (
+            <li key={statusChange.id}>
+              {statusLabels[statusChange.status]} ·{' '}
+              {formatDate(statusChange.changedAt)}
+            </li>
+          ))}
         </ol>
       </section>
 
@@ -85,12 +90,18 @@ const InquiryDetailPage = () => {
           <span className="error">Napiš text poznámky</span>
           <button>Přidat poznámku</button>
         </form>
-        <ul className="notes">
-          <li>
-            <p>Volala, chce dub.</p>
-            <span className="meta">4. 11. 2026</span>
-          </li>
-        </ul>
+        {inquiry.notes.length > 0 ? (
+          <ul className="notes">
+            {inquiry.notes.map((note) => (
+              <li key={note.id}>
+                <p>{note.text}</p>
+                <span className="meta"> {formatDate(note.createdAt)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Zatím žádné poznámky</p>
+        )}
       </section>
     </main>
   );

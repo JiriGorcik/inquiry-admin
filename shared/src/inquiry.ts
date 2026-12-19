@@ -79,8 +79,12 @@ export type InquiryDetail = Inquiry & {
     statusChanges: StatusChange[];
 }
 
+export type InquiryWithNoteCount = Inquiry & {
+    noteCount: number
+}
+
 export type InquiryPage = {
-    inquiries: Inquiry[];
+    inquiries: InquiryWithNoteCount[];
     total: number;
     page: number;
     pageSize: number;

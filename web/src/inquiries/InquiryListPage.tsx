@@ -98,7 +98,8 @@ const InquiryListPage = () => {
               <li key={inquiry.id}>
                 <Link to={`/inquiries/${inquiry.id}`}>{inquiry.name}</Link>
                 <span className="meta">
-                  {inquiry.service} · {formatDate(inquiry.createdAt)}
+                  {inquiry.service} · {formatDate(inquiry.createdAt)} ·
+                  Poznámky: {inquiry.noteCount}
                 </span>
                 <span className={`badge badge-${inquiry.status}`}>
                   {statusLabels[inquiry.status]}
