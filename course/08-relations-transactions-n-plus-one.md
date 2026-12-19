@@ -106,6 +106,19 @@ changePrice(id: number, price: number) {
 - **Keep it short.** Rows changed in a transaction stay locked until it ends (DB-2, task 8). No e-mails or HTTP calls inside.
 - **A nested write is atomic too:** `update({ data: { price, priceChanges: { create: { price } } } })` writes both rows in one transaction on its own. The callback is for when you need to read and decide first.
 
+**The example above has the double-click problem from DB-3.** Two requests can both read the old price and both add a history row. The transaction doesn't prevent that. Put the check into the write itself and look at how many rows changed:
+
+```ts
+const { count } = await tx.product.updateMany({
+  where: { id, price: { not: price } },   // WHERE id = … AND price <> …
+  data: { price },
+});
+```
+
+- **`updateMany`** takes any condition in `where`, and returns `{ count }`, the number of changed rows. It's the `UPDATE 1` or `UPDATE 0` you saw in psql.
+- **It doesn't throw when it finds nothing.** `count` is 0 when the price is already the same **and** when the product doesn't exist. Your code has to tell those two apart.
+- **It doesn't return the row.** If you need it, read it afterwards through `tx`.
+
 **On the interview:** *"Two writes that only make sense together go into one transaction: either both happen or neither does. In Prisma I use `$transaction` with a callback and run every query through `tx`."*
 
 ## 3. N+1 and the query log
@@ -185,6 +198,8 @@ it('writes nothing when the price is already the same', async () => {
   expect(prisma.product.update).not.toHaveBeenCalled();
 });
 ```
+
+**For `updateStatus`, the tests are e2e, not mocks.** A mock can't show two requests racing for one row, so the tests in `inquiries.e2e-spec.ts` use the real database. They also don't care how you write the code, only what ends up in the tables.
 
 **The limit of a mock:** a unit test proves your code calls `$transaction` and `tx`. It can't prove the database really rolls back. The automatic check does that against the running API: it makes one of the writes fail inside Postgres and looks at what's left.
 

@@ -79,19 +79,20 @@ export class InquiriesService {
   }
 
   async updateStatus(id: number, status: Status) {
-    try {
-      return await this.prisma.inquiry.update({
-        where: { id },
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.inquiry.updateMany({
+        where: { id, status: { not: status } },
         data: { status },
       });
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2025'
-      ) {
-        throw new NotFoundException(`Inquiry ${id} not found`);
+
+      if (count === 1) {
+        await tx.statusChange.create({ data: { inquiryId: id, status } });
       }
-      throw error;
-    }
+
+      const inquiry = await tx.inquiry.findUnique({ where: { id } });
+      if (!inquiry) throw new NotFoundException(`Inquiry ${id} not found`);
+
+      return inquiry;
+    });
   }
 }
