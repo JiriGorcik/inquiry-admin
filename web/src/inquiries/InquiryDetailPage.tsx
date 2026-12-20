@@ -1,8 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiError, changeStatus, fetchInquiry } from '../api/inquiries.ts';
+import {
+  ApiError,
+  changeStatus,
+  createNote,
+  fetchInquiry,
+} from '../api/inquiries.ts';
 import { Link, useParams } from 'react-router';
 import { formatDate, statusLabels } from './labels.ts';
 import './InquiryPages.css';
+import { useForm } from 'react-hook-form';
+import { type CreateNoteBody, createNoteSchema } from '@inquiry-admin/shared';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 function useInquiry(id: number) {
   return useQuery({
@@ -13,12 +21,30 @@ function useInquiry(id: number) {
 
 const InquiryDetailPage = () => {
   const { id } = useParams();
+  const inquiryId = Number(id);
   const queryClient = useQueryClient();
-  const { data: inquiry, isPending, error } = useInquiry(Number(id));
+  const { data: inquiry, isPending, error } = useInquiry(inquiryId);
   const nextStatus = inquiry?.status === 'new' ? 'done' : 'new';
 
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<CreateNoteBody>({
+    resolver: zodResolver(createNoteSchema),
+  });
+
+  const create = useMutation({
+    mutationFn: (note: CreateNoteBody) => createNote(inquiryId, note.text),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['inquiries'] });
+      reset();
+    },
+  });
+
   const change = useMutation({
-    mutationFn: () => changeStatus(Number(id), nextStatus),
+    mutationFn: () => changeStatus(inquiryId, nextStatus),
     onSuccess: async () =>
       queryClient.invalidateQueries({ queryKey: ['inquiries'] }),
   });
@@ -84,11 +110,18 @@ const InquiryDetailPage = () => {
 
       <section aria-labelledby="notes-heading">
         <h2 id="notes-heading">Poznámky</h2>
-        <form className="note-form" noValidate>
+        <form
+          className="note-form"
+          noValidate
+          onSubmit={handleSubmit((values) => create.mutate(values))}
+        >
           <label htmlFor="note">Nová poznámka</label>
-          <textarea id="note" />
-          <span className="error">Napiš text poznámky</span>
-          <button>Přidat poznámku</button>
+          <textarea id="note" {...register('text')} />
+          {errors.text && <span className="error">{errors.text.message}</span>}
+          <button disabled={create.isPending}>Přidat poznámku</button>
+          {create.isError && (
+            <span role="alert">Poznámku se nepodařilo uložit.</span>
+          )}
         </form>
         {inquiry.notes.length > 0 ? (
           <ul className="notes">

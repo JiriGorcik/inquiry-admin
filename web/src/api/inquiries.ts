@@ -4,6 +4,7 @@ import {
   type Inquiry,
   type InquiryDetail,
   type InquiryPage,
+  type Note,
   type Status,
 } from '@inquiry-admin/shared';
 
@@ -61,4 +62,16 @@ export async function changeStatus(
   if (!response.ok) throw new ApiError(response.status);
   const body = (await response.json()) as { inquiry: Inquiry };
   return body.inquiry;
+}
+
+export async function createNote(id: number, text: string): Promise<Note> {
+  const response = await fetch(`/api/inquiries/${id}/notes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  });
+  if (!response.ok) throw new ApiError(response.status);
+
+  const body = (await response.json()) as { note: Note };
+  return body.note;
 }
