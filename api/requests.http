@@ -1,11 +1,32 @@
 ### Detail Inquiry
-GET http://localhost:3000/api/inquiries/14
+GET http://localhost:3000/api/inquiries/146
 
-###
+### Update Inquiry
 PATCH http://localhost:3000/api/inquiries/1
 Content-Type: application/json
 
 { "status": "hotovo" }
 
-###
+### FindAll Inquiries
 GET http://localhost:3000/api/inquiries?status=
+
+### Create Inquiry
+POST http://localhost:3000/api/inquiries
+Content-Type: application/json
+
+{
+  "name": "Test Historie",
+  "email": "test.historie@example.com",
+  "phone": null,
+  "service": "kuchyne",
+  "message": "Nová poptávka, má mít v historii jeden řádek new."
+}
+
+### Create Note
+POST http://localhost:3000/api/inquiries/99999/notes
+Content-Type: application/json
+
+{
+  "text": "Test Historie",
+  "inquiryId": "146"
+}

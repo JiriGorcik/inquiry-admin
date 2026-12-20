@@ -3,7 +3,6 @@ import { InquiriesService } from './inquiries.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { makeInquiry } from '../../test/factories/inquiry.factory.js';
 import { NotFoundException } from '@nestjs/common';
-import { Prisma } from '../generated/prisma/client.js';
 
 describe('InquiriesService', () => {
   let service: InquiriesService;
@@ -12,7 +11,6 @@ describe('InquiriesService', () => {
       findMany: vi.fn(),
       count: vi.fn(),
       findUnique: vi.fn(),
-      update: vi.fn(),
     },
     $transaction: vi.fn(),
   };
@@ -34,13 +32,20 @@ describe('InquiriesService', () => {
     service = module.get(InquiriesService);
   });
 
-  it('returns the first page sorted by time of creation, with the total', async () => {
-    const rows = [makeInquiry({ id: 2 }), makeInquiry({ id: 1 })];
-    prisma.inquiry.findMany.mockResolvedValue(rows);
+  it('returns the first page sorted by time of creation, with note counts and the total', async () => {
+    const newer = makeInquiry({ id: 2 });
+    const older = makeInquiry({ id: 1 });
+    prisma.inquiry.findMany.mockResolvedValue([
+      { ...newer, _count: { notes: 3 } },
+      { ...older, _count: { notes: 0 } },
+    ]);
     prisma.inquiry.count.mockResolvedValue(2);
 
     await expect(service.findAll({ page: 1, pageSize: 20 })).resolves.toEqual({
-      inquiries: rows,
+      inquiries: [
+        { ...newer, noteCount: 3 },
+        { ...older, noteCount: 0 },
+      ],
       total: 2,
       page: 1,
       pageSize: 20,
@@ -48,6 +53,7 @@ describe('InquiriesService', () => {
 
     expect(prisma.inquiry.findMany).toHaveBeenCalledWith({
       where: { status: undefined },
+      include: { _count: { select: { notes: true } } },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       skip: 0,
       take: 20,
@@ -84,6 +90,10 @@ describe('InquiriesService', () => {
 
     expect(prisma.inquiry.findUnique).toHaveBeenCalledWith({
       where: { id: 5 },
+      include: {
+        notes: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] },
+        statusChanges: { orderBy: [{ changedAt: 'desc' }, { id: 'desc' }] },
+      },
     });
   });
 
@@ -91,30 +101,5 @@ describe('InquiriesService', () => {
     prisma.inquiry.findUnique.mockResolvedValue(null);
 
     await expect(service.findOne(7)).rejects.toBeInstanceOf(NotFoundException);
-  });
-
-  it('update inquiry success', async () => {
-    const row = makeInquiry({ id: 5, status: 'done' });
-    prisma.inquiry.update.mockResolvedValue(row);
-
-    await expect(service.updateStatus(5, 'done')).resolves.toEqual(row);
-
-    expect(prisma.inquiry.update).toHaveBeenCalledWith({
-      where: { id: 5 },
-      data: { status: 'done' },
-    });
-  });
-
-  it('turns a missing record on update into 404', async () => {
-    prisma.inquiry.update.mockRejectedValue(
-      new Prisma.PrismaClientKnownRequestError('Record not found', {
-        code: 'P2025',
-        clientVersion: 'test',
-      }),
-    );
-
-    await expect(service.updateStatus(7, 'done')).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
   });
 });

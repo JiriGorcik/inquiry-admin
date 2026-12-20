@@ -2,7 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Status } from '../generated/prisma/enums.js';
 import { Prisma } from '../generated/prisma/client.js';
-import { CreateInquiryBody, ListInquiriesQuery } from '@inquiry-admin/shared';
+import {
+  CreateInquiryBody,
+  CreateNoteBody,
+  ListInquiriesQuery,
+} from '@inquiry-admin/shared';
 
 @Injectable()
 export class InquiriesService {
@@ -21,6 +25,7 @@ export class InquiriesService {
     const [inquiries, total] = await this.prisma.$transaction([
       this.prisma.inquiry.findMany({
         where,
+        include: { _count: { select: { notes: true } } },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
@@ -28,11 +33,23 @@ export class InquiriesService {
       this.prisma.inquiry.count({ where }),
     ]);
 
-    return { inquiries, total, page, pageSize };
+    const inquiriesWithCount = inquiries.map(({ _count, ...inquiry }) => ({
+      ...inquiry,
+      noteCount: _count.notes,
+    }));
+
+    return { inquiries: inquiriesWithCount, total, page, pageSize };
   }
 
   async findOne(id: number) {
-    const inquiry = await this.prisma.inquiry.findUnique({ where: { id } });
+    const inquiry = await this.prisma.inquiry.findUnique({
+      where: { id },
+      include: {
+        notes: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] },
+        statusChanges: { orderBy: [{ changedAt: 'desc' }, { id: 'desc' }] },
+      },
+    });
+
     if (!inquiry) throw new NotFoundException(`Inquiry ${id} not found`);
 
     return inquiry;
@@ -40,24 +57,48 @@ export class InquiriesService {
 
   async createInquiry(body: CreateInquiryBody) {
     return this.prisma.inquiry.create({
-      data: { ...body, status: 'new' },
+      data: {
+        ...body,
+        status: 'new',
+        statusChanges: { create: { status: 'new' } },
+      },
     });
   }
 
-  async updateStatus(id: number, status: Status) {
+  async createNote(id: number, body: CreateNoteBody) {
     try {
-      return await this.prisma.inquiry.update({
-        where: { id },
-        data: { status },
+      return await this.prisma.note.create({
+        data: {
+          ...body,
+          inquiryId: id,
+        },
       });
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2025'
+        error.code === 'P2003'
       ) {
         throw new NotFoundException(`Inquiry ${id} not found`);
       }
       throw error;
     }
+  }
+
+  async updateStatus(id: number, status: Status) {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.inquiry.updateMany({
+        where: { id, status: { not: status } },
+        data: { status },
+      });
+
+      if (count === 1) {
+        await tx.statusChange.create({ data: { inquiryId: id, status } });
+      }
+
+      const inquiry = await tx.inquiry.findUnique({ where: { id } });
+      if (!inquiry) throw new NotFoundException(`Inquiry ${id} not found`);
+
+      return inquiry;
+    });
   }
 }

@@ -10,6 +10,7 @@ export function makeInquiry(overrides: Partial<Inquiry> = {}): Inquiry {
     message: 'Nová kuchyň',
     status: 'new',
     createdAt: new Date('2026-11-01'),
+    updatedAt: new Date('2026-11-01'),
     ...overrides,
   };
 }

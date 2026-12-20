@@ -40,6 +40,28 @@ export const listInquiriesSchema = z.object({
 
 export type ListInquiriesQuery = z.infer<typeof listInquiriesSchema>;
 
+export const createNoteSchema = z.object({
+    text: z
+        .string()
+        .trim()
+        .min(1, 'Napiš text poznámky')
+        .max(2000, 'Poznámka je moc dlouhá'),
+});
+
+export type CreateNoteBody = z.infer<typeof createNoteSchema>;
+
+export type Note = {
+id: number;
+text: string;
+createdAt: string;
+}
+
+export type StatusChange = {
+id: number;
+status: Status;
+changedAt: string;
+}
+
 export type Inquiry = {
     id: number;
     name: string;
@@ -49,10 +71,20 @@ export type Inquiry = {
     message: string;
     status: Status;
     createdAt: string;
+    updatedAt: string;
 };
 
+export type InquiryDetail = Inquiry & {
+    notes: Note[];
+    statusChanges: StatusChange[];
+}
+
+export type InquiryWithNoteCount = Inquiry & {
+    noteCount: number
+}
+
 export type InquiryPage = {
-    inquiries: Inquiry[];
+    inquiries: InquiryWithNoteCount[];
     total: number;
     page: number;
     pageSize: number;

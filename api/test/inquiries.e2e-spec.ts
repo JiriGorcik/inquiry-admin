@@ -83,6 +83,36 @@ describe('InquiriesController (e2e)', () => {
     });
   });
 
+  it('GET returns the number of notes for every inquiry', async () => {
+    const withNotes = await prisma.inquiry.create({
+      data: {
+        ...makeInquiry({ id: undefined }),
+        notes: { create: [{ text: 'Zavolat' }, { text: 'Poslat nabídku' }] },
+      },
+    });
+    const withoutNotes = await prisma.inquiry.create({
+      data: makeInquiry({ id: undefined }),
+    });
+
+    const response = await request(app.getHttpServer())
+      .get('/api/inquiries')
+      .expect(200);
+
+    const counts = response.body.inquiries.map(
+      (inquiry: { id: number; noteCount: number }) => [
+        inquiry.id,
+        inquiry.noteCount,
+      ],
+    );
+    expect(counts).toHaveLength(2);
+    expect(counts).toEqual(
+      expect.arrayContaining([
+        [withNotes.id, 2],
+        [withoutNotes.id, 0],
+      ]),
+    );
+  });
+
   it('GET filters by status and finds name or e-mail regardless of case', async () => {
     await prisma.inquiry.createMany({
       data: [
@@ -153,27 +183,99 @@ describe('InquiriesController (e2e)', () => {
     return request(app.getHttpServer()).get(`/api/inquiries/abc`).expect(400);
   });
 
-  it('PATCH(:id) update inquiry status', async () => {
-    const inquiry = await prisma.inquiry.create({
-      data: makeInquiry({ id: undefined }),
+  describe('PATCH(:id) status change', () => {
+    async function createNewInquiry() {
+      return prisma.inquiry.create({
+        data: {
+          ...makeInquiry({ id: undefined }),
+          statusChanges: { create: { status: 'new' } },
+        },
+      });
+    }
+
+    async function getHistory(inquiryId: number) {
+      const changes = await prisma.statusChange.findMany({
+        where: { inquiryId },
+        orderBy: { id: 'asc' },
+      });
+      return changes.map((change) => change.status);
+    }
+
+    async function countWaitingQueries() {
+      const rows = await prisma.$queryRaw<{ waiting: number }[]>`
+        SELECT count(*)::int AS waiting FROM pg_stat_activity
+        WHERE datname = current_database() AND wait_event_type = 'Lock'`;
+      return rows[0].waiting;
+    }
+
+    function sendStatus(id: number, status: string) {
+      return request(app.getHttpServer())
+        .patch(`/api/inquiries/${id}`)
+        .send({ status });
+    }
+
+    it('changes the status and adds one history row', async () => {
+      const inquiry = await createNewInquiry();
+
+      const response = await sendStatus(inquiry.id, 'done').expect(200);
+
+      const saved = await prisma.inquiry.findUnique({
+        where: { id: inquiry.id },
+      });
+      expect(saved?.status).toBe('done');
+      // The response is the whole saved inquiry, as JSON.
+      expect(response.body.inquiry).toEqual(JSON.parse(JSON.stringify(saved)));
+      expect(await getHistory(inquiry.id)).toEqual(['new', 'done']);
     });
 
-    await request(app.getHttpServer())
-      .patch(`/api/inquiries/${inquiry.id}`)
-      .send({ status: 'done' })
-      .expect(200);
+    it('returns 200 and writes nothing when the status is already set', async () => {
+      const inquiry = await createNewInquiry();
+      await sendStatus(inquiry.id, 'done').expect(200);
+      const before = await prisma.inquiry.findUnique({
+        where: { id: inquiry.id },
+      });
 
-    const saved = await prisma.inquiry.findUnique({
-      where: { id: inquiry.id },
+      const response = await sendStatus(inquiry.id, 'done').expect(200);
+
+      expect(response.body.inquiry).toMatchObject({
+        id: inquiry.id,
+        status: 'done',
+      });
+      const after = await prisma.inquiry.findUnique({
+        where: { id: inquiry.id },
+      });
+      expect(after?.updatedAt).toEqual(before?.updatedAt);
+      expect(await getHistory(inquiry.id)).toEqual(['new', 'done']);
     });
-    expect(saved?.status).toBe('done');
-  });
 
-  it('PATCH(:id) update inquiry status 404 error', async () => {
-    await request(app.getHttpServer())
-      .patch(`/api/inquiries/999999`)
-      .send({ status: 'done' })
-      .expect(404);
+    it('adds one history row when the same change arrives twice at once', async () => {
+      const inquiry = await createNewInquiry();
+      let responses: Promise<request.Response[]> | undefined;
+
+      // The test locks the row, so both requests have to wait before they can write.
+      // When the lock is released, they continue at the same moment.
+      await prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "Inquiry" WHERE id = ${inquiry.id} FOR UPDATE`;
+        responses = Promise.all([
+          sendStatus(inquiry.id, 'done'),
+          sendStatus(inquiry.id, 'done'),
+        ]);
+        await vi.waitFor(
+          async () => expect(await countWaitingQueries()).toBe(2),
+          { timeout: 3000 },
+        );
+      });
+
+      const statuses = (await responses)?.map((response) => response.status);
+      expect(statuses).toEqual([200, 200]);
+      expect(await getHistory(inquiry.id)).toEqual(['new', 'done']);
+    });
+
+    it('returns 404 for an unknown inquiry and writes no history', async () => {
+      await sendStatus(999999, 'done').expect(404);
+
+      expect(await prisma.statusChange.count()).toBe(0);
+    });
   });
 
   it('PATCH(:id) update inquiry status 400 error (wrong id)', async () => {
@@ -256,5 +358,54 @@ describe('InquiriesController (e2e)', () => {
     const inquiriesCount = await prisma.inquiry.count();
 
     expect(inquiriesCount).toBe(0);
+  });
+
+  it('POST(:id/notes) creates a note with the trimmed text', async () => {
+    const inquiry = await prisma.inquiry.create({
+      data: makeInquiry({ id: undefined }),
+    });
+
+    const response = await request(app.getHttpServer())
+      .post(`/api/inquiries/${inquiry.id}/notes`)
+      .send({ text: '  Volal jsem, ozve se zítra  ' })
+      .expect(201);
+
+    expect(response.body.note).toMatchObject({
+      inquiryId: inquiry.id,
+      text: 'Volal jsem, ozve se zítra',
+    });
+
+    const saved = await prisma.note.findMany({
+      where: { inquiryId: inquiry.id },
+    });
+    expect(saved.map((note) => note.text)).toEqual([
+      'Volal jsem, ozve se zítra',
+    ]);
+  });
+
+  it.each([
+    ['blank text', { text: '   ' }],
+    ['text over 2000 characters', { text: 'a'.repeat(2001) }],
+    ['missing text', {}],
+  ])('POST(:id/notes) rejects %s with 400', async (_case, body) => {
+    const inquiry = await prisma.inquiry.create({
+      data: makeInquiry({ id: undefined }),
+    });
+
+    await request(app.getHttpServer())
+      .post(`/api/inquiries/${inquiry.id}/notes`)
+      .send(body)
+      .expect(400);
+
+    expect(await prisma.note.count()).toBe(0);
+  });
+
+  it('POST(:id/notes) returns 404 for an unknown inquiry', async () => {
+    await request(app.getHttpServer())
+      .post('/api/inquiries/999999/notes')
+      .send({ text: 'Poznámka' })
+      .expect(404);
+
+    expect(await prisma.note.count()).toBe(0);
   });
 });
