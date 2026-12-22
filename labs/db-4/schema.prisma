@@ -1,0 +1,64 @@
+// The lab's own tables (setup.sql). @map / @@map give each field and model its real
+// column and table name, so the SQL in the log uses the names you see in psql.
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  new
+  paid
+  shipped
+
+  @@map("order_status")
+}
+
+model Customer {
+  id     Int     @id @default(autoincrement())
+  email  String  @unique
+  name   String
+  city   String
+  orders Order[]
+
+  @@map("customers")
+}
+
+model Product {
+  id    Int         @id @default(autoincrement())
+  code  String      @unique
+  name  String
+  price Int
+  stock Int
+  items OrderItem[]
+
+  @@map("products")
+}
+
+model Order {
+  id         Int         @id @default(autoincrement())
+  customerId Int         @map("customer_id")
+  customer   Customer    @relation(fields: [customerId], references: [id])
+  status     OrderStatus @default(new)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  items      OrderItem[]
+
+  @@index([customerId])
+  @@map("orders")
+}
+
+model OrderItem {
+  orderId   Int     @map("order_id")
+  productId Int     @map("product_id")
+  quantity  Int
+  unitPrice Int     @map("unit_price")
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@id([orderId, productId])
+  @@map("order_items")
+}
