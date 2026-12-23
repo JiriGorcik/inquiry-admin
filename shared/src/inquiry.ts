@@ -3,6 +3,8 @@ import {z} from "zod";
 export const statuses = ['new', 'done'] as const;
 export type Status = (typeof statuses)[number];
 
+export const inquirySortColumns = ['createdAt', 'name', 'status'] as const;
+
 export const updateStatusSchema = z.object({
     status: z.enum(statuses),
 });
@@ -36,6 +38,8 @@ export const listInquiriesSchema = z.object({
     status: z.enum(statuses).optional(),
     page: z.coerce.number().int().min(1).default(1),
     pageSize: z.coerce.number().int().min(1).max(100).default(20),
+    sort: z.enum(inquirySortColumns).default('createdAt'),
+    order: z.enum(['asc', 'desc']).default('desc'),
 });
 
 export type ListInquiriesQuery = z.infer<typeof listInquiriesSchema>;

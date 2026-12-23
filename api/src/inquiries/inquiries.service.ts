@@ -12,7 +12,14 @@ import {
 export class InquiriesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll({ q, status, page, pageSize }: ListInquiriesQuery) {
+  async findAll({
+    q,
+    status,
+    page,
+    pageSize,
+    sort,
+    order,
+  }: ListInquiriesQuery) {
     const where: Prisma.InquiryWhereInput = { status };
 
     if (q) {
@@ -26,7 +33,7 @@ export class InquiriesService {
       this.prisma.inquiry.findMany({
         where,
         include: { _count: { select: { notes: true } } },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        orderBy: [{ [sort]: order }, { id: 'desc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),

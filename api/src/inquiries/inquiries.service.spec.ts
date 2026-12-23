@@ -41,7 +41,14 @@ describe('InquiriesService', () => {
     ]);
     prisma.inquiry.count.mockResolvedValue(2);
 
-    await expect(service.findAll({ page: 1, pageSize: 20 })).resolves.toEqual({
+    await expect(
+      service.findAll({
+        page: 1,
+        pageSize: 20,
+        sort: 'createdAt',
+        order: 'desc',
+      }),
+    ).resolves.toEqual({
       inquiries: [
         { ...newer, noteCount: 3 },
         { ...older, noteCount: 0 },
@@ -67,7 +74,14 @@ describe('InquiriesService', () => {
     prisma.inquiry.findMany.mockResolvedValue([]);
     prisma.inquiry.count.mockResolvedValue(0);
 
-    await service.findAll({ q: 'jana', status: 'done', page: 3, pageSize: 10 });
+    await service.findAll({
+      q: 'jana',
+      status: 'done',
+      page: 3,
+      pageSize: 10,
+      sort: 'name',
+      order: 'asc',
+    });
 
     const where = {
       status: 'done',
@@ -77,7 +91,12 @@ describe('InquiriesService', () => {
       ],
     };
     expect(prisma.inquiry.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where, skip: 20, take: 10 }),
+      expect.objectContaining({
+        where,
+        orderBy: [{ name: 'asc' }, { id: 'desc' }],
+        skip: 20,
+        take: 10,
+      }),
     );
     expect(prisma.inquiry.count).toHaveBeenCalledWith({ where });
   });
