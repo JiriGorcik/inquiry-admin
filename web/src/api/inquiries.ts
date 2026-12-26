@@ -27,8 +27,8 @@ export async function fetchInquiry(id: number): Promise<InquiryDetail> {
 export async function fetchInquiries(
   params: InquiryParamsSchema,
 ): Promise<InquiryPage> {
-  const { q, page, status } = params;
-  const search = new URLSearchParams({ page: String(page) });
+  const { q, page, status, sort, order } = params;
+  const search = new URLSearchParams({ page: String(page), sort, order });
   if (q) search.set('q', q);
   if (status) search.set('status', status);
 

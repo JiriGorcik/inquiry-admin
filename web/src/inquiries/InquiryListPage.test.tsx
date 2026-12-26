@@ -84,6 +84,8 @@ it('sends the search, status and page from the URL to the API', async () => {
     q: 'jana',
     status: 'done',
     page: '2',
+    sort: 'createdAt',
+    order: 'desc',
   });
   expect(
     screen.getByRole('searchbox', { name: 'Jméno nebo e-mail' }),
@@ -126,6 +128,8 @@ it('a new search goes back to page 1', async () => {
     expect(requests.at(-1)).toEqual({
       q: 'petr',
       page: '1',
+      sort: 'createdAt',
+      order: 'desc',
     }),
   );
 });
@@ -146,6 +150,8 @@ it('a new status goes back to page 1', async () => {
     expect(requests.at(-1)).toEqual({
       status: 'done',
       page: '1',
+      sort: 'createdAt',
+      order: 'desc',
     }),
   );
 });

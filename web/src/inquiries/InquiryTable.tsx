@@ -4,7 +4,9 @@ import type { InquiryWithNoteCount } from '@inquiry-admin/shared';
 import {
   columnVisibilityFeature,
   createColumnHelper,
+  functionalUpdate,
   rowSortingFeature,
+  type SortingState,
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
@@ -21,6 +23,7 @@ const columns = helper.columns([
   }),
   helper.accessor('service', {
     header: 'Služba',
+    enableSorting: false,
     cell: (service) => `${service.getValue()}`,
   }),
   helper.accessor('createdAt', {
@@ -29,6 +32,7 @@ const columns = helper.columns([
   }),
   helper.accessor('noteCount', {
     header: 'Poznámky',
+    enableSorting: false,
     cell: (noteCount) => `${noteCount.getValue()}`,
   }),
   helper.accessor('status', {
@@ -41,8 +45,40 @@ const columns = helper.columns([
   }),
 ]);
 
-const InquiryTable = ({ data }: { data: InquiryWithNoteCount[] }) => {
-  const table = useTable({ features, columns, data });
+type InquiryTableProps = {
+  data: InquiryWithNoteCount[];
+  sort: string;
+  order: 'asc' | 'desc';
+  onSortChange: (sort: string, order: 'asc' | 'desc') => void;
+};
+
+const InquiryTable = ({
+  data,
+  sort,
+  order,
+  onSortChange,
+}: InquiryTableProps) => {
+  const sorting: SortingState = [{ id: sort, desc: order === 'desc' }];
+
+  const table = useTable({
+    features,
+    columns,
+    data,
+    state: { sorting },
+    manualSorting: true,
+    enableSortingRemoval: false,
+    enableMultiSort: false,
+    onSortingChange: (updater) => {
+      const [next] = functionalUpdate(updater, sorting);
+      if (next) onSortChange(next.id, next.desc ? 'desc' : 'asc');
+    },
+  });
+
+  const getAriaSort = (sorted: false | 'asc' | 'desc') => {
+    if (sorted === 'asc') return 'ascending';
+    if (sorted === 'desc') return 'descending';
+    if (sorted === false) return;
+  };
 
   return (
     <div className="table-scroll">
@@ -51,13 +87,21 @@ const InquiryTable = ({ data }: { data: InquiryWithNoteCount[] }) => {
           {table.getHeaderGroups().map((group) => (
             <tr key={group.id}>
               {group.headers.map((header) => (
-                <th key={header.id} scope="col">
-                  <button
-                    type="button"
-                    onClick={header.column.getToggleSortingHandler()}
-                  >
-                    <table.FlexRender header={header}></table.FlexRender>
-                  </button>
+                <th
+                  key={header.id}
+                  scope="col"
+                  aria-sort={getAriaSort(header.column.getIsSorted())}
+                >
+                  {header.column.getCanSort() ? (
+                    <button
+                      type="button"
+                      onClick={header.column.getToggleSortingHandler()}
+                    >
+                      <table.FlexRender header={header} />
+                    </button>
+                  ) : (
+                    <table.FlexRender header={header} />
+                  )}
                 </th>
               ))}
             </tr>

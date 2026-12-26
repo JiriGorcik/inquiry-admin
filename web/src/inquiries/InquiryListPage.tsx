@@ -27,6 +27,16 @@ const InquiryListPage = () => {
     });
   };
 
+  const setSort = (sort: string, order: 'asc' | 'desc') => {
+    setSearchParams((prev) => {
+      prev.set('sort', sort);
+      prev.set('order', order);
+
+      prev.delete('page');
+      return prev;
+    });
+  };
+
   const goToPage = (value: number) => {
     setSearchParams((prev) => {
       prev.set('page', String(value));
@@ -110,7 +120,12 @@ const InquiryListPage = () => {
         <p>Žádné poptávky</p>
       ) : (
         <>
-          <InquiryTable data={data.inquiries} />
+          <InquiryTable
+            data={data.inquiries}
+            sort={params.sort}
+            order={params.order}
+            onSortChange={setSort}
+          />
 
           <nav className="pagination" aria-label="Stránkování">
             <button
