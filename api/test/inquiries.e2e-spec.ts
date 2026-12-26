@@ -149,12 +149,36 @@ describe('InquiriesController (e2e)', () => {
     expect(done.body.inquiries[0].name).toBe('Jana Hotová');
   });
 
+  it('GET sorts by name in Czech order, equal names from the newest', async () => {
+    for (const name of ['Zeman', 'Čapek', 'Dvořák', 'Cibulka', 'Zeman']) {
+      await prisma.inquiry.create({
+        data: makeInquiry({ id: undefined, name }),
+      });
+    }
+
+    const response = await request(app.getHttpServer())
+      .get('/api/inquiries?sort=name&order=asc')
+      .expect(200);
+
+    const rows = response.body.inquiries as { id: number; name: string }[];
+    expect(rows.map((row) => row.name)).toEqual([
+      'Cibulka',
+      'Čapek',
+      'Dvořák',
+      'Zeman',
+      'Zeman',
+    ]);
+    expect(rows[3].id).toBeGreaterThan(rows[4].id);
+  });
+
   it.each([
     ['page=0'],
     ['page=abc'],
     ['pageSize=101'],
     ['status=pending'],
     ['status='],
+    ['sort=password'],
+    ['order=up'],
   ])('GET rejects an invalid query (%s) with 400', async (query) => {
     await request(app.getHttpServer())
       .get(`/api/inquiries?${query}`)
