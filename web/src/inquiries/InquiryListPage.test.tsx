@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { expect, it } from 'vitest';
@@ -19,10 +19,10 @@ it('shows the inquiry list', async () => {
 
   renderWithProviders('/inquiries', '/inquiries', <InquiryListPage />);
 
-  const rows = await screen.findAllByRole('listitem');
-  expect(rows).toHaveLength(2);
-  expect(rows[0]).toHaveTextContent('Poznámky: 3');
-  expect(rows[1]).toHaveTextContent('Poznámky: 0');
+  await screen.findByRole('table');
+  const [, jana, petr] = screen.getAllByRole('row');
+  expect(within(jana).getByRole('cell', { name: '3' })).toBeInTheDocument();
+  expect(within(petr).getByRole('cell', { name: '0' })).toBeInTheDocument();
 
   expect(screen.getByRole('link', { name: 'Jana Nováková' })).toHaveAttribute(
     'href',
