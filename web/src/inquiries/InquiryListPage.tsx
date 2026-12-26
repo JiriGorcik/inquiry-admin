@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router';
 import './InquiryPages.css';
 import { type InquiryParamsSchema, paramsSchema } from './inquirySchemas.ts';
 import InquiryTable from './InquiryTable.tsx';
+import TablePreferences from './TablePreferences.tsx';
 
 function useInquiries(params: InquiryParamsSchema) {
   return useQuery({
@@ -99,23 +100,7 @@ const InquiryListPage = () => {
           </select>
         </div>
       </div>
-      <div className="table-preferences">
-        <fieldset>
-          <legend>Sloupce</legend>
-          <label>
-            <input type="checkbox" />
-            Služba
-          </label>
-          {/* Přijato, Poznámky, Stav */}
-        </fieldset>
-        <div className="field">
-          <label htmlFor="density">Výška řádků</label>
-          <select id="density">
-            <option value="normal">Normální</option>
-            <option value="compact">Nízká</option>
-          </select>
-        </div>
-      </div>
+      <TablePreferences />
       {data.inquiries.length === 0 ? (
         <p>Žádné poptávky</p>
       ) : (

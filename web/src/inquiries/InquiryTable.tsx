@@ -10,6 +10,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table';
+import { useInquirySettings } from './tablePreferencesStore.ts';
 
 const features = tableFeatures({ rowSortingFeature, columnVisibilityFeature });
 const helper = createColumnHelper<typeof features, InquiryWithNoteCount>();
@@ -59,12 +60,16 @@ const InquiryTable = ({
   onSortChange,
 }: InquiryTableProps) => {
   const sorting: SortingState = [{ id: sort, desc: order === 'desc' }];
+  const columnVisibility = useInquirySettings(
+    (state) => state.columnVisibility,
+  );
+  const density = useInquirySettings((state) => state.density);
 
   const table = useTable({
     features,
     columns,
     data,
-    state: { sorting },
+    state: { sorting, columnVisibility },
     manualSorting: true,
     enableSortingRemoval: false,
     enableMultiSort: false,
@@ -82,7 +87,7 @@ const InquiryTable = ({
 
   return (
     <div className="table-scroll">
-      <table>
+      <table className={density === 'compact' ? 'compact' : undefined}>
         <thead>
           {table.getHeaderGroups().map((group) => (
             <tr key={group.id}>
