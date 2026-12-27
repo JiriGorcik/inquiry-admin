@@ -9,7 +9,7 @@ This is a guided practice project. I build it step by step from written briefs t
 
 ## Stack
 
-- **API:** NestJS, Prisma, PostgreSQL, zod
+- **API:** NestJS, Prisma, PostgreSQL, Redis, zod
 - **Web:** React, Vite, React Router, TanStack Query, React Hook Form
 - **Shared package:** zod schemas and types used by both sides (npm workspaces)
 - **Tests:** Vitest, Supertest against a real database, Testing Library, MSW
