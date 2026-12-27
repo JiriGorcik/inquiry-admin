@@ -1,11 +1,12 @@
+import { columnLabels } from './labels.ts';
 import { useInquirySettings } from './tablePreferencesStore.ts';
 
 const hideableColumns = [
-  { id: 'service', label: 'Služba' },
-  { id: 'createdAt', label: 'Přijato' },
-  { id: 'noteCount', label: 'Poznámky' },
-  { id: 'status', label: 'Stav' },
-];
+  'service',
+  'createdAt',
+  'noteCount',
+  'status',
+] as const;
 
 const TablePreferences = () => {
   const columnVisibility = useInquirySettings(
@@ -19,14 +20,14 @@ const TablePreferences = () => {
     <div className="table-preferences">
       <fieldset>
         <legend>Sloupce</legend>
-        {hideableColumns.map(({ id, label }) => (
+        {hideableColumns.map((id) => (
           <label key={id}>
             <input
               type="checkbox"
               checked={columnVisibility[id] ?? true}
               onChange={() => toggleColumn(id)}
             />
-            {label}
+            {columnLabels[id]}
           </label>
         ))}
       </fieldset>

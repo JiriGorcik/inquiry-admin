@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { formatDate, statusLabels } from './labels.ts';
+import { columnLabels, formatDate, statusLabels } from './labels.ts';
 import type { InquiryWithNoteCount } from '@inquiry-admin/shared';
 import {
   columnVisibilityFeature,
@@ -17,27 +17,27 @@ const helper = createColumnHelper<typeof features, InquiryWithNoteCount>();
 
 const columns = helper.columns([
   helper.accessor('name', {
-    header: 'Zákazník',
+    header: columnLabels.name,
     cell: ({ row }) => (
       <Link to={`/inquiries/${row.original.id}`}>{row.original.name}</Link>
     ),
   }),
   helper.accessor('service', {
-    header: 'Služba',
+    header: columnLabels.service,
     enableSorting: false,
     cell: (service) => `${service.getValue()}`,
   }),
   helper.accessor('createdAt', {
-    header: 'Přijato',
+    header: columnLabels.createdAt,
     cell: ({ row }) => formatDate(row.original.createdAt),
   }),
   helper.accessor('noteCount', {
-    header: 'Poznámky',
+    header: columnLabels.noteCount,
     enableSorting: false,
     cell: (noteCount) => `${noteCount.getValue()}`,
   }),
   helper.accessor('status', {
-    header: 'Stav',
+    header: columnLabels.status,
     cell: ({ row }) => (
       <span className={`badge badge-${row.original.status}`}>
         {statusLabels[row.original.status]}
