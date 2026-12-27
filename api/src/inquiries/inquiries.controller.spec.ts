@@ -1,3 +1,4 @@
+import type { ListInquiriesQuery } from '@inquiry-admin/shared';
 import { Test } from '@nestjs/testing';
 import { InquiriesController } from './inquiries.controller.js';
 import { InquiriesService } from './inquiries.service.js';
@@ -23,7 +24,13 @@ describe('InquiriesController', () => {
   });
 
   it('passes the query to the service and returns its page', async () => {
-    const query = { q: 'jana', page: 2, pageSize: 20 };
+    const query: ListInquiriesQuery = {
+      q: 'jana',
+      page: 2,
+      pageSize: 20,
+      sort: 'name',
+      order: 'asc',
+    };
     const page = {
       inquiries: [makeInquiry({ id: 5 })],
       total: 21,

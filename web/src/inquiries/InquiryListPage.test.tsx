@@ -1,7 +1,7 @@
-import { screen, waitFor } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { server } from '../test/server.ts';
 import {
   emptyListResponse,
@@ -19,10 +19,10 @@ it('shows the inquiry list', async () => {
 
   renderWithProviders('/inquiries', '/inquiries', <InquiryListPage />);
 
-  const rows = await screen.findAllByRole('listitem');
-  expect(rows).toHaveLength(2);
-  expect(rows[0]).toHaveTextContent('Poznámky: 3');
-  expect(rows[1]).toHaveTextContent('Poznámky: 0');
+  await screen.findByRole('table');
+  const [, jana, petr] = screen.getAllByRole('row');
+  expect(within(jana).getByRole('cell', { name: '3' })).toBeInTheDocument();
+  expect(within(petr).getByRole('cell', { name: '0' })).toBeInTheDocument();
 
   expect(screen.getByRole('link', { name: 'Jana Nováková' })).toHaveAttribute(
     'href',
@@ -84,6 +84,8 @@ it('sends the search, status and page from the URL to the API', async () => {
     q: 'jana',
     status: 'done',
     page: '2',
+    sort: 'createdAt',
+    order: 'desc',
   });
   expect(
     screen.getByRole('searchbox', { name: 'Jméno nebo e-mail' }),
@@ -126,6 +128,8 @@ it('a new search goes back to page 1', async () => {
     expect(requests.at(-1)).toEqual({
       q: 'petr',
       page: '1',
+      sort: 'createdAt',
+      order: 'desc',
     }),
   );
 });
@@ -146,6 +150,8 @@ it('a new status goes back to page 1', async () => {
     expect(requests.at(-1)).toEqual({
       status: 'done',
       page: '1',
+      sort: 'createdAt',
+      order: 'desc',
     }),
   );
 });
@@ -158,4 +164,82 @@ it('shows error message when no inquiries', async () => {
   renderWithProviders('/inquiries', '/inquiries', <InquiryListPage />);
 
   expect(await screen.findByText('Žádné poptávky')).toBeInTheDocument();
+});
+
+it('sorts by the clicked column, moves the arrow and keeps the filter', async () => {
+  const user = userEvent.setup();
+  const requests = serveTwoPages();
+
+  renderWithProviders(
+    '/inquiries?page=2&status=done',
+    '/inquiries',
+    <InquiryListPage />,
+  );
+  await screen.findByRole('table');
+  const header = (name: string) => screen.getByRole('columnheader', { name });
+  expect(header('Přijato')).toHaveAttribute('aria-sort', 'descending');
+  expect(header('Zákazník')).not.toHaveAttribute('aria-sort');
+
+  await user.click(screen.getByRole('button', { name: 'Zákazník' }));
+
+  await waitFor(() =>
+    expect(requests.at(-1)).toEqual({
+      status: 'done',
+      page: '1',
+      sort: 'name',
+      order: 'asc',
+    }),
+  );
+  expect(header('Zákazník')).toHaveAttribute('aria-sort', 'ascending');
+  expect(header('Přijato')).not.toHaveAttribute('aria-sort');
+
+  await user.click(screen.getByRole('button', { name: 'Zákazník' }));
+
+  await waitFor(() =>
+    expect(requests.at(-1)).toMatchObject({ sort: 'name', order: 'desc' }),
+  );
+  expect(header('Zákazník')).toHaveAttribute('aria-sort', 'descending');
+});
+
+it('uses the default sorting when the URL has a wrong one', async () => {
+  const requests = serveTwoPages();
+
+  renderWithProviders(
+    '/inquiries?sort=password&order=up',
+    '/inquiries',
+    <InquiryListPage />,
+  );
+  await screen.findByRole('table');
+
+  expect(requests).toEqual([{ page: '1', sort: 'createdAt', order: 'desc' }]);
+});
+
+/** Opens the page like after a reload: the store is created again, so it has to read localStorage. */
+async function openPageFresh() {
+  cleanup();
+  vi.resetModules();
+  const { default: FreshPage } = await import('./InquiryListPage.tsx');
+  renderWithProviders('/inquiries', '/inquiries', <FreshPage />);
+  await screen.findByRole('table');
+}
+
+it('keeps the hidden column and the row height after a reload', async () => {
+  const user = userEvent.setup();
+  serveTwoPages();
+  await openPageFresh();
+
+  await user.click(screen.getByRole('checkbox', { name: 'Služba' }));
+  await user.selectOptions(
+    screen.getByRole('combobox', { name: 'Výška řádků' }),
+    'Nízká',
+  );
+
+  await openPageFresh();
+
+  expect(screen.queryByRole('columnheader', { name: 'Služba' })).toBeNull();
+  expect(screen.getByRole('checkbox', { name: 'Služba' })).not.toBeChecked();
+  expect(screen.getByRole('table')).toHaveClass('compact');
+  expect(screen.getByRole('combobox', { name: 'Výška řádků' })).toHaveValue(
+    'compact',
+  );
 });

@@ -1,9 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { fetchInquiries } from '../api/inquiries.ts';
 import { Link, useSearchParams } from 'react-router';
-import { formatDate, statusLabels } from './labels.ts';
 import './InquiryPages.css';
 import { type InquiryParamsSchema, paramsSchema } from './inquirySchemas.ts';
+import InquiryTable from './InquiryTable.tsx';
+import TablePreferences from './TablePreferences.tsx';
 
 function useInquiries(params: InquiryParamsSchema) {
   return useQuery({
@@ -27,6 +28,16 @@ const InquiryListPage = () => {
     });
   };
 
+  const setSort = (sort: string, order: 'asc' | 'desc') => {
+    setSearchParams((prev) => {
+      prev.set('sort', sort);
+      prev.set('order', order);
+
+      prev.delete('page');
+      return prev;
+    });
+  };
+
   const goToPage = (value: number) => {
     setSearchParams((prev) => {
       prev.set('page', String(value));
@@ -45,7 +56,7 @@ const InquiryListPage = () => {
   const totalPages = Math.ceil(data.total / data.pageSize);
 
   return (
-    <main className="inquiry-page">
+    <main className="inquiry-page wide">
       <div className="page-header">
         <h1>Poptávky</h1>
         <Link className="button-link" to={`/inquiries/new`}>
@@ -89,24 +100,17 @@ const InquiryListPage = () => {
           </select>
         </div>
       </div>
+      <TablePreferences />
       {data.inquiries.length === 0 ? (
         <p>Žádné poptávky</p>
       ) : (
         <>
-          <ul>
-            {data.inquiries.map((inquiry) => (
-              <li key={inquiry.id}>
-                <Link to={`/inquiries/${inquiry.id}`}>{inquiry.name}</Link>
-                <span className="meta">
-                  {inquiry.service} · {formatDate(inquiry.createdAt)} ·
-                  Poznámky: {inquiry.noteCount}
-                </span>
-                <span className={`badge badge-${inquiry.status}`}>
-                  {statusLabels[inquiry.status]}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <InquiryTable
+            data={data.inquiries}
+            sort={params.sort}
+            order={params.order}
+            onSortChange={setSort}
+          />
 
           <nav className="pagination" aria-label="Stránkování">
             <button
