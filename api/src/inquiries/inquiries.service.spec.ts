@@ -1,5 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { InquiriesService } from './inquiries.service.js';
+import { InquiryCacheService } from './inquiry-cache.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { makeInquiry } from '../../test/factories/inquiry.factory.js';
 import { NotFoundException } from '@nestjs/common';
@@ -26,6 +27,11 @@ describe('InquiriesService', () => {
       providers: [
         InquiriesService,
         { provide: PrismaService, useValue: prisma },
+        // An empty cache: every read goes to the database.
+        {
+          provide: InquiryCacheService,
+          useValue: { get: () => null, save: vi.fn(), delete: vi.fn() },
+        },
       ],
     }).compile();
 

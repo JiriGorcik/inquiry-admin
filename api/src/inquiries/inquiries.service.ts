@@ -7,10 +7,14 @@ import {
   CreateNoteBody,
   ListInquiriesQuery,
 } from '@inquiry-admin/shared';
+import { InquiryCacheService } from './inquiry-cache.service.js';
 
 @Injectable()
 export class InquiriesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: InquiryCacheService,
+  ) {}
 
   async findAll({
     q,
@@ -49,6 +53,9 @@ export class InquiriesService {
   }
 
   async findOne(id: number) {
+    const cached = await this.cache.get(id);
+    if (cached) return cached;
+
     const inquiry = await this.prisma.inquiry.findUnique({
       where: { id },
       include: {
@@ -56,9 +63,9 @@ export class InquiriesService {
         statusChanges: { orderBy: [{ changedAt: 'desc' }, { id: 'desc' }] },
       },
     });
-
     if (!inquiry) throw new NotFoundException(`Inquiry ${id} not found`);
 
+    await this.cache.save(id, inquiry);
     return inquiry;
   }
 
@@ -74,12 +81,14 @@ export class InquiriesService {
 
   async createNote(id: number, body: CreateNoteBody) {
     try {
-      return await this.prisma.note.create({
+      const note = await this.prisma.note.create({
         data: {
           ...body,
           inquiryId: id,
         },
       });
+      await this.cache.delete(id);
+      return note;
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -92,7 +101,7 @@ export class InquiriesService {
   }
 
   async updateStatus(id: number, status: Status) {
-    return this.prisma.$transaction(async (tx) => {
+    const inquiry = await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.inquiry.updateMany({
         where: { id, status: { not: status } },
         data: { status },
@@ -107,5 +116,8 @@ export class InquiriesService {
 
       return inquiry;
     });
+
+    await this.cache.delete(id);
+    return inquiry;
   }
 }
